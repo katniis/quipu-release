@@ -86,8 +86,14 @@ h1 .sticker { font-size: .5em; letter-spacing: -.035em; margin-top: .14em; }
 .phone-w { position: relative; justify-self: center; }
 .phone { position: relative; width: min(320px, 70vw); aspect-ratio: 720 / 1420; border-radius: 44px; border: 10px solid #111; background: var(--bg); overflow: hidden; box-shadow: 0 50px 80px -40px #1d2a4d88; }
 .phone .scr { position: absolute; inset: 0; background: var(--bg); }
-.phone img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 36%; } /* 36% hides the status bar */
-.phone .scr.chart img { object-position: 50% 100%; }
+.mock { display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 28px; }
+.mock .k { color: var(--sec); font-size: 14px; }
+.mock .v { font-size: 44px; letter-spacing: -.04em; line-height: 1; }
+.mock .bar { height: 12px; border-radius: 99px; background: var(--late); overflow: hidden; }
+.mock .bar i { display: block; width: 60%; height: 100%; background: var(--brand); }
+.mock .bars { display: flex; align-items: flex-end; gap: 8px; height: 45%; }
+.mock .bars i { flex: 1; height: var(--h); border-radius: 10px; background: var(--received); }
+.mock .bars i:last-child { background: var(--brand); }
 .fx .phone .scr + .scr { opacity: 0; }
 /* scroll progress: a quipu hanging beside the phone */
 .quipu-w { position: absolute; left: calc(100% + 26px); top: 6%; height: 88%; aspect-ratio: 90 / 700; } /* where the old progress bar sat */
