@@ -11,12 +11,12 @@ Quipu is the invoicing app with feelings. It keeps track of who owes you, and ma
 
 No account. No server. No cloud. Just who owes you.
 
-<p align="center"><a href="https://quipu-release.vercel.app"><b>quipu-release.vercel.app</b></a></p>
+<p align="center"><a href="https://quipu-release.vercel.app"><b>Visit the website</b></a></p>
 
 
 ## Download
 
-Get it from the website: **[quipu-release.vercel.app](https://quipu-release.vercel.app)**
+Get it from **[the website](https://quipu-release.vercel.app)**.
 
 | | Status | |
 |---|---|---|
