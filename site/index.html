@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quipu</title>
+<meta name="description" content="Quipu: on-device invoicing for independent business owners. Free for Android. Desktop coming soon.">
+<meta name="theme-color" content="#e30b5c">
+<link rel="icon" href="/img/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="#top"><img src="/img/icon.svg" alt=""><span>Quipu</span></a>
+  <div class="navlinks">
+    <a href="#moods">Moods</a>
+    <a href="#releases">Releases</a>
+    <a class="get" href="#download">Get the app</a>
+  </div>
+</nav>
+
+<main id="top">
+  <section class="hero">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="hero-c">
+      <div class="hero-text">
+        <h1>
+          <span class="ln"><span>Get paid.</span></span>
+          <span class="ln"><span class="sticker">keep a straight face</span></span>
+        </h1>
+        <p class="hero-sub">Quipu is the invoicing app with feelings. It lives on your phone, keeps track of who owes you, and makes a face about it.</p>
+        <div class="cta">
+          <a class="btn js-apk" href="https://github.com/katniis/quipu-release/releases">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+            Free for Android
+          </a>
+          <a class="btn ghost" href="#download">Desktop? Soon.</a>
+        </div>
+      </div>
+    </div>
+    <div class="hint"><span class="f" data-face="heart-wink-59" data-shape="circle" data-fill="#ff849c" data-tap="off"></span>poke the shapes, then scroll</div>
+  </section>
+
+  <div class="mq" aria-hidden="true">
+    <div class="mq-in">
+      <div>No account <span class="f" data-face="lovestruck-25" data-shape="heart" data-fill="#ff849c"></span> No server <span class="f" data-face="face-12" data-shape="sparkle" data-fill="#c4a4fc"></span> No cloud <span class="f" data-face="happy-1" data-shape="hexagon" data-fill="#8ce484"></span> Just who owes you <span class="f" data-face="smug-44" data-shape="square" data-fill="#748cff"></span></div>
+      <div>No account <span class="f" data-face="lovestruck-25" data-shape="heart" data-fill="#ff849c"></span> No server <span class="f" data-face="face-12" data-shape="sparkle" data-fill="#c4a4fc"></span> No cloud <span class="f" data-face="happy-1" data-shape="hexagon" data-fill="#8ce484"></span> Just who owes you <span class="f" data-face="smug-44" data-shape="square" data-fill="#748cff"></span></div>
+    </div>
+  </div>
+
+  <section class="moods" id="moods">
+    <div class="moods-track">
+      <article class="mood m-draft">
+        <span class="idx">01 / 04 · moods</span>
+        <div><h2 class="big">Draft.</h2><p>Drafts nap until you're ready. No pressure. Zzz.</p><span class="pill">INV-12 · <b><span class="peso">₱</span>2,400.00</b> · saving…</span></div>
+        <span class="f mood-face" data-face="face-18" data-shape="cloud" data-fill="#c4a4fc"></span>
+      </article>
+      <article class="mood m-open">
+        <span class="idx">02 / 04 · moods</span>
+        <div><h2 class="big">Open.</h2><p>Sent and waiting. Side-eyeing the due date.</p><span class="pill">INV-13 · <b><span class="peso">₱</span>8,000.00</b> · due Friday</span></div>
+        <span class="f mood-face" data-face="face-4" data-shape="square" data-fill="#748cff"></span>
+      </article>
+      <article class="mood m-late">
+        <span class="idx">03 / 04 · moods</span>
+        <div><h2 class="big">Late.</h2><p>Overdue. Jaw clenched. You'll notice before your client does.</p><span class="pill">INV-9 · <b><span class="peso">₱</span>5,250.00</b> · 6 days late</span></div>
+        <span class="f mood-face" data-face="clenched-teeth-28" data-shape="pin" data-fill="#e30b5c"></span>
+      </article>
+      <article class="mood m-paid">
+        <span class="idx">04 / 04 · moods</span>
+        <div><h2 class="big">Paid!</h2><p>Knot tied. Money in. Do a little dance.</p><span class="pill">INV-11 · <b><span class="peso">₱</span>12,000.00</b> · received</span></div>
+        <span class="f mood-face" data-face="happy-54" data-shape="clover" data-fill="#ffcc3a"></span>
+      </article>
+    </div>
+  </section>
+
+  <section class="story">
+    <div class="steps">
+      <div class="step"><span class="n">1</span><h2>One big number.</h2><p>Owed to you, late, this month, drafts. Home tells you everything before your coffee cools.</p></div>
+      <div class="step"><span class="n">2</span><h2>Left to pay, loud.</h2><p>Every invoice shows what's paid and what isn't, in centavos that always add up.</p></div>
+      <div class="step"><span class="n">3</span><h2>A knot per payment.</h2><p>Money lands on the month it arrived. Six months of cords, read like a real quipu.</p></div>
+    </div>
+    <div class="phone-w">
+      <div class="phone" aria-label="Quipu app screens">
+        <div class="scr"><img src="/img/home.png" alt="Home screen: ₱60.00 owed to you" width="720" height="1640"></div>
+        <div class="scr"><img src="/img/invoice.png" alt="Invoice screen: ₱100.00 left to pay" width="720" height="1640"></div>
+        <div class="scr chart"><img src="/img/home.png" alt="Received, last 6 months chart" width="720" height="1640"></div>
+      </div>
+      <div class="quipu-w" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="mani">
+    <p class="split">Your invoices live on your phone and nowhere else. We don't have a server. We couldn't peek if we tried.<span class="tiny">(we did try. there's nothing there.)</span></p>
+  </section>
+
+  <section class="dl" id="download">
+    <span class="f dl-face" data-face="lovestruck-25" data-shape="star" data-fill="#ffd444"></span>
+    <h2 class="rv">Take it<br>home.</h2>
+    <div class="cards">
+      <article class="card android rv">
+        <span class="chip">Available now</span>
+        <h3>Android</h3>
+        <p>The full app: clients, invoices, payments, monthly schedules, PDFs and backups.</p>
+        <ul class="specs">
+          <li><b>Version</b><span class="js-mver">0.1.0</span></li>
+          <li><b>Needs</b>Android 7.0+</li>
+          <li><b>Size</b><span class="js-msize">—</span></li>
+        </ul>
+        <a class="btn js-apk" href="https://github.com/katniis/quipu-release/releases">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+          Download APK
+        </a>
+        <span class="f card-face" data-face="happy-1" data-shape="circle" data-fill="#8ce484"></span>
+      </article>
+      <article class="card desktop rv">
+        <span class="chip soft js-dchip">Still knotting</span>
+        <h3>Desktop</h3>
+        <p>Windows, macOS and Linux. Watch the repo and we'll ping you when it wakes up.</p>
+        <ul class="specs">
+          <li><b>Version</b><span class="js-dver">not yet</span></li>
+          <li><b>Platforms</b>Win · Mac · Linux</li>
+        </ul>
+        <a class="btn js-dbtn" href="https://github.com/katniis/quipu-release/subscription">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>Watch on GitHub</span>
+        </a>
+        <span class="f card-face" data-face="face-18" data-shape="square" data-fill="#748cff"></span>
+      </article>
+    </div>
+  </section>
+
+  <section class="info">
+    <div id="releases" class="rv">
+      <h2>Release notes</h2>
+      <p class="sub">Every build lands on GitHub. Tags start with <code>mobile-v</code> or <code>desktop-v</code>.</p>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-p="mobile">Android</button>
+        <button role="tab" aria-selected="false" data-p="desktop">Desktop</button>
+      </div>
+      <ul class="rel" id="rel" aria-live="polite"><li class="empty">Loading releases…</li></ul>
+      <a class="all" href="https://github.com/katniis/quipu-release/releases">All releases on GitHub →</a>
+    </div>
+    <div id="install" class="rv">
+      <h2>Installing the APK</h2>
+      <p class="sub">Not on the Play Store yet, so Android will double-check with you.</p>
+      <ol class="steps4">
+        <li><b>Download</b><span>Tap Download APK on your phone. If Chrome warns about the file, keep it.</span></li>
+        <li><b>Allow installs</b><span>Open the file and let your browser install unknown apps.</span></li>
+        <li><b>Install</b><span>Tap Install. Newer versions install over the top.</span></li>
+        <li><b>Back up</b><span>Set up your business, then tap Back up now so you always have a copy.</span></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="word" aria-label="quipu">
+    <span class="l"><span class="f peek" data-face="lovestruck-25" data-shape="heart" data-fill="#ff849c"></span><b>q</b></span><span class="l"><span class="f peek" data-face="happy-14" data-shape="circle" data-fill="#8ce484"></span><b>u</b></span><span class="l i"><span class="f peek dot" data-face="face-4" data-shape="circle" data-fill="#748cff"></span><b>ı</b></span><span class="l"><span class="f peek" data-face="smug-44" data-shape="hexagon" data-fill="#e30b5c"></span><b>p</b></span><span class="l"><span class="f peek" data-face="happy-54" data-shape="clover" data-fill="#ffcc3a"></span><b>u</b></span>
+  </p>
+  <div class="foot"><span>Quipu · invoicing made clear (and a little silly)</span><a href="https://github.com/katniis/quipu-release">github.com/katniis/quipu-release</a></div>
+</footer>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
