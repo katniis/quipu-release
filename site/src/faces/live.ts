@@ -23,7 +23,6 @@ export type Live = {
   react(): void;
   gaze(x: number, y: number): void;
   tick(now: number): void;
-  dirty: boolean;
 };
 
 let n = 0;
@@ -120,7 +119,6 @@ export function mountFace(host: Element, opts: { face: string; shape: ShapeId; f
   const live: Live = {
     svg,
     body,
-    dirty: true,
     start() {
       if (active.has(live)) return;
       active.add(live);
@@ -162,8 +160,6 @@ export function mountFace(host: Element, opts: { face: string; shape: ShapeId; f
     },
   };
   live.tick(performance.now()); // applies hidden-particle opacity etc. before the face is ever on screen
-  // the hero redraws a face texture only after the engine has changed an attribute
-  new MutationObserver(() => (live.dirty = true)).observe(svg, { attributes: true, subtree: true });
   return live;
 }
 

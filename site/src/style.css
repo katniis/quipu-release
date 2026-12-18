@@ -12,7 +12,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.5 var(--font); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 /* film grain for a printed-ad feel */
-body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .07; mix-blend-mode: multiply;
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: .07; /* no blend mode: multiply over the live canvas re-blends the whole screen every frame */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 a { color: inherit; }
 img { display: block; max-width: 100%; height: auto; }
@@ -115,8 +115,9 @@ h1 .sticker { font-size: .5em; letter-spacing: -.035em; margin-top: .14em; }
 .specs li { background: #ffffffaa; border-radius: 16px; padding: 10px 16px; font-size: 15px; }
 .specs b { display: block; font-weight: 500; color: var(--sec); font-size: 12px; }
 .card .btn { margin-top: auto; align-self: flex-start; position: relative; z-index: 1; }
-.card-face { position: absolute; right: -24px; bottom: -24px; width: 220px; height: 220px; transition: transform .5s cubic-bezier(.3,1.6,.5,1); }
-.card:hover .card-face { transform: translateY(-24px) rotate(-10deg); }
+/* the face bleeds off the card's corner, tilted, so card and face read as one piece */
+.card-face { position: absolute; right: -36px; bottom: -48px; width: 220px; height: 220px; transform: rotate(-16deg); transition: transform .5s cubic-bezier(.3,1.6,.5,1); }
+.card:hover .card-face { transform: translateY(-16px) rotate(-6deg); }
 
 /* releases + install */
 .info { max-width: 1280px; margin: 0 auto; padding: clamp(96px, 12vw, 160px) var(--pad); display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; }

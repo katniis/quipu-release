@@ -1,6 +1,7 @@
 // 3D hero: the app's shapes extruded, each wearing a live faces-v4 face as a texture.
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
+import { CSS3DRenderer, CSS3DObject } from "three/examples/jsm/renderers/CSS3DRenderer.js";
 import { gsap } from "gsap";
 import { mountFace, shapeOf, reduced, type Live, type ShapeId } from "./faces/live";
 
@@ -25,16 +26,17 @@ const LIST: [ShapeId, string, string][] = [
 ];
 
 const DEPTH = 8, BEVEL = 2;
-const TEX = 256;
+// faces are live DOM svgs laid over the meshes; drawn at FACE px and scaled down so they stay sharp
+const FACE = 240;
 
 type Item = {
-  g: THREE.Group; inner: THREE.Group; live: Live; tex: THREE.CanvasTexture; ctx: CanvasRenderingContext2D; loading: boolean; drawn: number;
+  g: THREE.Group; inner: THREE.Group; live: Live;
   s: number; x: number; y: number; px: number; py: number; ph: number; sp: number; rz: number; shown: boolean;
 };
 
 export function initHero(canvas: HTMLCanvasElement) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
   camera.position.z = 16;
@@ -50,18 +52,17 @@ export function initHero(canvas: HTMLCanvasElement) {
       const data = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${shapeOf(id).d}"/></svg>`);
       const shapes = data.paths.flatMap((p) => p.toShapes());
       // negative offset keeps the silhouette exactly the SVG's; a positive bevel spikes out at sharp tips
-      const g = new THREE.ExtrudeGeometry(shapes, { depth: DEPTH, bevelEnabled: true, bevelThickness: BEVEL, bevelSize: 1.2, bevelOffset: -1.2, bevelSegments: 5, curveSegments: 32 });
+      const g = new THREE.ExtrudeGeometry(shapes, { depth: DEPTH, bevelEnabled: true, bevelThickness: BEVEL, bevelSize: 1.2, bevelOffset: -1.2, bevelSegments: 3, curveSegments: 12 });
       g.translate(-24, -24, -DEPTH / 2);
       geos.set(id, g);
     }
     return geos.get(id)!;
   };
 
-  // faces live in a hidden host; their svg is copied to a canvas texture whenever the engine changes it
-  const host = document.createElement("div");
-  host.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;visibility:hidden";
-  document.body.append(host);
-  const ser = new XMLSerializer();
+  // copying each face's svg into a texture meant a full svg-document decode per redraw; a CSS3D layer just moves the svg
+  const css = new CSS3DRenderer();
+  css.domElement.style.cssText = "position:absolute;inset:0;pointer-events:none";
+  canvas.after(css.domElement);
 
   let seed = 11;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -71,46 +72,28 @@ export function initHero(canvas: HTMLCanvasElement) {
     const g = new THREE.Group(), inner = new THREE.Group();
     const mesh = new THREE.Mesh(geo(shape), new THREE.MeshStandardMaterial({ color: fill, roughness: 0.5 }));
     mesh.scale.y = -1; // SVG y points down
-    const cv = document.createElement("canvas");
-    cv.width = cv.height = TEX;
-    const tex = new THREE.CanvasTexture(cv);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(48, 48), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.3 }));
+    const el = document.createElement("div");
+    const live = mountFace(el, { face, shape, fill, withBody: false });
+    live.svg.setAttribute("width", String(FACE));
+    live.svg.setAttribute("height", String(FACE));
+    live.svg.style.display = "block";
+    const plane = new CSS3DObject(el);
+    plane.scale.setScalar(48 / FACE);
     plane.position.z = DEPTH / 2 + BEVEL + 0.05;
     inner.add(mesh, plane);
     g.add(inner);
     root.add(g);
-    const live = mountFace(host, { face, shape, fill, withBody: false });
-    live.svg.setAttribute("width", String(TEX));
-    live.svg.setAttribute("height", String(TEX));
     const rz = (rnd() * 2 - 1) * 0.3;
     g.rotation.z = rz;
-    return { g, inner, live, tex, ctx: cv.getContext("2d")!, loading: false, drawn: 0, s: 0, x: 0, y: 0, px: 0, py: 0, ph: rnd() * 6.28, sp: 0.6 + rnd() * 0.8, rz, shown: false };
+    return { g, inner, live, s: 0, x: 0, y: 0, px: 0, py: 0, ph: rnd() * 6.28, sp: 0.6 + rnd() * 0.8, rz, shown: false };
   });
-
-  const redraw = (it: Item) => {
-    const now = performance.now();
-    // each redraw is an svg serialize + image decode; 24 per second per face is plenty for these motions
-    if (it.loading || !it.live.dirty || now - it.drawn < 42) return;
-    it.drawn = now;
-    it.live.dirty = false;
-    it.loading = true;
-    const img = new Image();
-    img.onload = () => {
-      it.ctx.clearRect(0, 0, TEX, TEX);
-      it.ctx.drawImage(img, 0, 0, TEX, TEX);
-      it.tex.needsUpdate = true;
-      it.loading = false;
-    };
-    img.onerror = () => (it.loading = false);
-    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(ser.serializeToString(it.live.svg));
-  };
 
   // place shapes in screen space so none overlaps another, the headline, the buttons or the nav
   let halfH = 1, pxPer = 1;
   const layout = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     renderer.setSize(w, h, false);
+    css.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
@@ -146,28 +129,35 @@ export function initHero(canvas: HTMLCanvasElement) {
     }
   };
 
-  const ptr = new THREE.Vector2(0, 0), ray = new THREE.Raycaster();
-  let mx = innerWidth / 2, my = innerHeight / 2;
-  const pick = (e: PointerEvent) => {
-    const r = canvas.getBoundingClientRect();
-    ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-    const hit = ray.intersectObjects(items.filter((i) => i.shown).map((i) => i.g), true)[0];
-    return hit && items.find((i) => i.g === hit.object.parent?.parent);
-  };
+  // pick in screen space against each shape's circle: raycasting the bevelled meshes per move was the main jank
+  const ptr = new THREE.Vector2(0, 0), v = new THREE.Vector3();
+  const pick = (x: number, y: number, r: DOMRect) =>
+    items.find((it) => {
+      if (!it.shown) return false;
+      v.copy(it.g.position).project(camera);
+      const sx = ((v.x + 1) / 2) * r.width, sy = ((1 - v.y) / 2) * r.height;
+      return Math.hypot(x - sx, y - sy) < it.s * 24 * pxPer * grow;
+    });
   const hero = canvas.parentElement!;
+  let ev: PointerEvent | null = null;
   addEventListener("pointermove", (e) => {
-    const r = canvas.getBoundingClientRect();
-    ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    mx = e.clientX;
-    my = e.clientY - r.top;
-    hero.style.cursor = pick(e) ? "pointer" : "";
-    for (const it of items) {
-      const dx = mx - it.px, dy = my - it.py, len = Math.hypot(dx, dy) || 1, k = Math.min(len / 300, 1);
-      it.live.gaze((dx / len) * k, (dy / len) * k);
-    }
+    if (!ev) requestAnimationFrame(() => {
+      const e = ev!, r = canvas.getBoundingClientRect();
+      ev = null;
+      if (!on) return;
+      ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      hero.style.cursor = pick(mx, my, r) ? "pointer" : "";
+      for (const it of items) {
+        const dx = mx - it.px, dy = my - it.py, len = Math.hypot(dx, dy) || 1, k = Math.min(len / 300, 1);
+        it.live.gaze((dx / len) * k, (dy / len) * k);
+      }
+    });
+    ev = e;
   });
   hero.addEventListener("pointerdown", (e) => {
-    const it = pick(e);
+    const r = canvas.getBoundingClientRect();
+    const it = pick(e.clientX - r.left, e.clientY - r.top, r);
     if (!it) return;
     it.live.react();
     if (reduced) return;
@@ -197,9 +187,9 @@ export function initHero(canvas: HTMLCanvasElement) {
       it.inner.scale.set(sx, sy, (sx + sy) / 2);
       it.inner.position.set(ch.x.value, -ch.y.value - 6 * (1 - sy), 0);
       it.inner.rotation.z = -THREE.MathUtils.degToRad(ch.rotate.value);
-      redraw(it);
     }
     renderer.render(scene, camera);
+    css.render(scene, camera);
   };
 
   layout();
@@ -208,6 +198,7 @@ export function initHero(canvas: HTMLCanvasElement) {
   addEventListener("resize", () => {
     if (innerWidth === lastW) {
       renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+      css.setSize(canvas.clientWidth, canvas.clientHeight);
       camera.aspect = canvas.clientWidth / canvas.clientHeight;
       camera.updateProjectionMatrix();
       return;

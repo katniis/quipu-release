@@ -1,4 +1,4 @@
-import "./style.css";
+
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -47,7 +47,8 @@ try {
 ScrollTrigger.create({
   trigger: ".hero", start: "top top", end: "bottom top",
   onUpdate: (s) => hero?.setProgress(s.progress),
-  onToggle: (s) => hero?.setActive(s.isActive),
+  // the trigger starts at scroll 0, so scrolling back to the top fires onLeaveBack: only past the bottom is "off"
+  onToggle: (s) => hero?.setActive(s.progress < 1),
 });
 
 if (!reduced) {
