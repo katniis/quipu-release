@@ -4,15 +4,13 @@
 
 <h1 align="center">Quipu</h1>
 
+<p align="center"><a href="https://quipu-release.vercel.app"><b>Visit the website</b></a></p>
 
 **Get paid. Keep a straight face.**
 
 Quipu is the invoicing app with feelings. It keeps track of who owes you, and makes a face about it.
 
 No account. No server. No cloud. Just who owes you.
-
-<p align="center"><a href="https://quipu-release.vercel.app"><b>Visit the website</b></a></p>
-
 
 ## Download
 
