@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quipu</title>
 <meta name="description" content="Quipu: on-device invoicing for independent business owners. Free for Android. Desktop coming soon.">
+<meta property="og:title" content="Quipu — Get paid. Keep a straight face.">
+<meta property="og:description" content="On-device invoicing for independent business owners. No account, no server, no cloud. Free for Android.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://quipu-release.vercel.app/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://quipu-release.vercel.app/img/og.png">
 <meta name="theme-color" content="#e30b5c">
 <link rel="icon" href="/img/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,6 +27,7 @@
   <a class="brand" href="#top"><img src="/img/icon.svg" alt="" width="44" height="44"><span>Quipu</span></a>
   <div class="navlinks">
     <a href="#moods">Moods</a>
+    <a href="#preview">Preview</a>
     <a href="#releases">Releases</a>
     <a href="https://ko-fi.com/byjustine" target="_blank" rel="noopener noreferrer">Support</a>
     <a class="get" href="#download">Get the app</a>
@@ -83,20 +90,73 @@
 
   <section class="story">
     <div class="steps">
-      <div class="step is-active" role="button" tabindex="0" aria-pressed="true" data-step="0"><span class="n">1</span><h2>One big number.</h2><p>Owed to you, late, this month, drafts. Home tells you everything before your coffee cools.</p></div>
-      <div class="step" role="button" tabindex="0" aria-pressed="false" data-step="1"><span class="n">2</span><h2>Left to pay, loud.</h2><p>Every invoice shows what's paid and what isn't, in centavos that always add up.</p></div>
-      <div class="step" role="button" tabindex="0" aria-pressed="false" data-step="2"><span class="n">3</span><h2>A knot per payment.</h2><p>Money lands on the month it arrived. Six months of cords, read like a real quipu.</p></div>
+      <div class="step is-active" role="button" tabindex="0" aria-pressed="true" data-step="0"><span class="n">1</span><h2>One big number.</h2><p>Owed to you, late, this month, drafts, plus six months of knotted income. Home tells you everything before your coffee cools.</p></div>
+      <div class="step" role="button" tabindex="0" aria-pressed="false" data-step="1"><span class="n">2</span><h2>Paid in full, loud.</h2><p>Every invoice tracks every centavo, fills its twelve knots as payments land, and keeps a clean history.</p></div>
+      <div class="step" role="button" tabindex="0" aria-pressed="false" data-step="2"><span class="n">3</span><h2>A cord per client.</h2><p>See who needs a nudge today and every client's hanging cords, sorted by most owed first.</p></div>
     </div>
     <div class="phone-w">
       <div class="phone" aria-label="Quipu app screens">
-        <!-- placeholder screens until real app screenshots are ready -->
-        <div class="scr mock is-active" style="background: var(--open)"><span class="f" data-face="smug-44" data-shape="square" data-fill="#748cff"></span></div>
-        <div class="scr mock" style="background: var(--late)"><span class="f" data-face="clenched-teeth-28" data-shape="pin" data-fill="#e30b5c"></span></div>
-        <div class="scr mock" style="background: var(--received)"><span class="f" data-face="happy-54" data-shape="clover" data-fill="#8ce484"></span></div>
+        <div class="scr is-active"><img src="/img/screen-home.webp" alt="Quipu Home screen showing ₱47,000.00 owed to you, late and paid summary cards, and six months of income on a quipu cord chart" width="640" height="1358" loading="eager"></div>
+        <div class="scr"><img src="/img/screen-invoice.webp" alt="Quipu invoice detail INV-15 showing Paid in full ₱18,500.00 with 12 filled segments, client info, line items, and payment history" width="640" height="1358" loading="lazy"></div>
+        <div class="scr"><img src="/img/screen-cords.webp" alt="Quipu Home scrolled to Needs you today alerts and By client cords sorted by most owed first" width="640" height="1358" loading="lazy"></div>
       </div>
       <div class="quipu-w" aria-hidden="true"></div>
     </div>
   </section>
+
+  <section class="preview" id="preview">
+    <div class="preview-head rv">
+      <span class="preview-kicker">App preview</span>
+      <h2>See it in action.</h2>
+      <p>Real screens and a 32-second tour from the Android app.</p>
+    </div>
+    <div class="promo-stage rv">
+      <video class="promo-video" id="promo-video" muted loop playsinline preload="metadata" poster="/img/promo-poster.webp" width="1280" height="720" aria-label="Quipu 32-second app promo video">
+        <source src="/media/quipu-promo.mp4" type="video/mp4">
+        Your browser does not support embedded video.
+      </video>
+      <div class="promo-controls" role="group" aria-label="Video controls">
+        <button type="button" class="promo-btn" id="promo-toggle" aria-label="Play promo video" aria-pressed="false">
+          <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86a1 1 0 0 0-1.5.86Z"/></svg>
+          <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.5"/></svg>
+        </button>
+        <button type="button" class="promo-btn" id="promo-mute" aria-label="Mute promo video" aria-pressed="false">
+          <svg class="ic-vol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg class="ic-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="shot-grid" role="list" aria-label="Quipu app screenshots">
+      <button type="button" class="shot rv" role="listitem" data-shot="0" aria-label="Open preview: See what's owed at a glance">
+        <img src="/img/preview-01-home.webp" alt="See what's owed at a glance — Quipu home screen with six months of income knotted on a quipu cord" width="720" height="1280" loading="lazy">
+      </button>
+      <button type="button" class="shot rv" role="listitem" data-shot="1" aria-label="Open preview: Spot late invoices in one scroll">
+        <img src="/img/preview-02-cords.webp" alt="Spot late invoices in one scroll — Every client hangs their own cords, sorted by most owed" width="720" height="1280" loading="lazy">
+      </button>
+      <button type="button" class="shot rv" role="listitem" data-shot="2" aria-label="Open preview: Mark paid in two taps">
+        <img src="/img/preview-03-payments.webp" alt="Mark paid in two taps — Track partial payments, share PDFs, and keep a clean audit trail" width="720" height="1280" loading="lazy">
+      </button>
+      <button type="button" class="shot rv" role="listitem" data-shot="3" aria-label="Open preview: Every client gets a face">
+        <img src="/img/preview-04-clients.webp" alt="Every client gets a face — Moods shift when invoices go overdue, open, or paid" width="720" height="1280" loading="lazy">
+      </button>
+      <button type="button" class="shot rv" role="listitem" data-shot="4" aria-label="Open preview: Put monthly bills on autopilot">
+        <img src="/img/preview-05-recurring.webp" alt="Put monthly bills on autopilot — Recurring schedules and saved templates cut repeat typing" width="720" height="1280" loading="lazy">
+      </button>
+      <button type="button" class="shot rv" role="listitem" data-shot="5" aria-label="Open preview: Private, offline, and all yours">
+        <img src="/img/preview-06-backup.webp" alt="Private, offline, and all yours — No account or cloud server, save a single backup file anytime" width="720" height="1280" loading="lazy">
+      </button>
+    </div>
+  </section>
+
+  <dialog class="shot-dlg" id="shot-dlg" aria-label="Screenshot preview">
+    <button type="button" class="shot-nav shot-prev" id="shot-prev" aria-label="Previous screenshot">‹</button>
+    <figure class="shot-fig">
+      <img id="shot-dlg-img" alt="" width="720" height="1280">
+      <figcaption id="shot-dlg-cap"></figcaption>
+    </figure>
+    <button type="button" class="shot-nav shot-next" id="shot-next" aria-label="Next screenshot">›</button>
+    <button type="button" class="shot-close" id="shot-close" aria-label="Close preview">×</button>
+  </dialog>
 
   <section class="mani">
     <p class="split">Your invoices live on your phone and nowhere else. We don't have a server. We couldn't peek if we tried.<span class="tiny">(we did try. there's nothing there.)</span></p>

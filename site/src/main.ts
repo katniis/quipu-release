@@ -65,6 +65,107 @@ steps.forEach((step, i) => {
   });
 });
 
+/* ---------- promo video minimal centered controls ---------- */
+const promoVideo = document.getElementById("promo-video") as HTMLVideoElement | null;
+const promoToggle = document.getElementById("promo-toggle") as HTMLButtonElement | null;
+const promoMute = document.getElementById("promo-mute") as HTMLButtonElement | null;
+const promoStage = promoVideo?.closest(".promo-stage");
+if (promoVideo && promoToggle && promoMute && promoStage) {
+  promoVideo.controls = false;
+  let userPaused = false;
+  const syncControls = () => {
+    const playing = !promoVideo.paused && !promoVideo.ended;
+    const muted = promoVideo.muted;
+    promoStage.classList.toggle("is-playing", playing);
+    promoStage.classList.toggle("is-muted", muted);
+    promoToggle.setAttribute("aria-label", playing ? "Pause promo video" : "Play promo video");
+    promoToggle.setAttribute("aria-pressed", String(playing));
+    promoMute.setAttribute("aria-label", muted ? "Unmute promo video" : "Mute promo video");
+    promoMute.setAttribute("aria-pressed", String(muted));
+  };
+  const togglePlay = () => {
+    if (promoVideo.paused || promoVideo.ended) {
+      userPaused = false;
+      promoVideo.play().catch(() => {});
+    } else {
+      userPaused = true;
+      promoVideo.pause();
+    }
+  };
+  promoToggle.addEventListener("click", togglePlay);
+  promoVideo.addEventListener("click", togglePlay);
+  promoMute.addEventListener("click", () => {
+    promoVideo.muted = !promoVideo.muted;
+    syncControls();
+  });
+  promoVideo.addEventListener("play", syncControls);
+  promoVideo.addEventListener("pause", syncControls);
+  promoVideo.addEventListener("volumechange", syncControls);
+  promoVideo.addEventListener("ended", () => {
+    promoVideo.currentTime = 0;
+    syncControls();
+  });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          if (!reduced && !userPaused && promoVideo.paused) {
+            promoVideo.play().catch(() => {});
+          }
+        } else if (!promoVideo.paused) {
+          promoVideo.pause();
+        }
+      },
+      { threshold: 0.35 },
+    ).observe(promoStage);
+  }
+  syncControls();
+}
+
+/* ---------- screenshot preview lightbox ---------- */
+const shotButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".shot[data-shot]"));
+const shotDlg = document.getElementById("shot-dlg") as HTMLDialogElement | null;
+const shotDlgImg = document.getElementById("shot-dlg-img") as HTMLImageElement | null;
+const shotDlgCap = document.getElementById("shot-dlg-cap");
+const shotPrev = document.getElementById("shot-prev");
+const shotNext = document.getElementById("shot-next");
+const shotClose = document.getElementById("shot-close");
+if (shotButtons.length && shotDlg && shotDlgImg && shotDlgCap) {
+  const slides = shotButtons.map((btn) => {
+    const img = btn.querySelector("img");
+    return { src: img?.getAttribute("src") || "", alt: img?.alt || "" };
+  });
+  let current = 0;
+  const showSlide = (idx: number) => {
+    current = (idx + slides.length) % slides.length;
+    const slide = slides[current];
+    shotDlgImg.src = slide.src;
+    shotDlgImg.alt = slide.alt;
+    shotDlgCap.textContent = `${current + 1} / ${slides.length} · ${slide.alt}`;
+  };
+  shotButtons.forEach((btn, i) => {
+    btn.addEventListener("click", () => {
+      showSlide(i);
+      shotDlg.showModal();
+    });
+  });
+  shotPrev?.addEventListener("click", () => showSlide(current - 1));
+  shotNext?.addEventListener("click", () => showSlide(current + 1));
+  shotClose?.addEventListener("click", () => shotDlg.close());
+  shotDlg.addEventListener("click", (e) => {
+    if (e.target === shotDlg) shotDlg.close();
+  });
+  shotDlg.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      showSlide(current - 1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      showSlide(current + 1);
+    }
+  });
+}
+
 /* ---------- scroll transitions & manifesto scrollcraft (zero pinning, zero Lenis) ---------- */
 if (!reduced) {
   /* crisp on-load hero entrance */
