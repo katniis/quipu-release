@@ -120,6 +120,12 @@ h1 .sticker { font-size: .5em; letter-spacing: -.035em; margin-top: .14em; }
 /* the face bleeds off the card's corner, tilted, so card and face read as one piece */
 .card-face { position: absolute; right: -36px; bottom: -48px; width: 220px; height: 220px; transform: rotate(-16deg); transition: transform .5s cubic-bezier(.3,1.6,.5,1); }
 .card:hover .card-face { transform: translateY(-16px) rotate(-6deg); }
+.kofi { max-width: 1280px; margin: 20px auto 0; background: var(--card); color: var(--ink); border-radius: 36px; padding: 26px 36px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; position: relative; z-index: 1; }
+.kofi-copy { display: grid; gap: 4px; }
+.kofi-copy strong { font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -.035em; line-height: 1.1; }
+.kofi-copy span { color: var(--sec); font-size: 16px; }
+.kofi-btn-slot { flex: none; display: inline-flex; align-items: center; }
+.kofi-fallback { min-height: 44px; padding: 0 22px; background: var(--rasp); font-size: 15px; }
 
 /* releases + install */
 .info { max-width: 1280px; margin: 0 auto; padding: clamp(72px, 9vw, 128px) var(--pad); display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; }
@@ -176,6 +182,7 @@ footer { padding: 10vw var(--pad) 32px; overflow: hidden; }
 /* the i's dot is a face */
 .word .peek.dot { width: .2em; height: .2em; margin-left: -.1em; bottom: .6em; z-index: 2; }
 .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--mu); font-size: 14px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 16px; }
 
 .fx .rv { opacity: 0; }
 
@@ -192,6 +199,7 @@ footer { padding: 10vw var(--pad) 32px; overflow: hidden; }
   .cards, .info { grid-template-columns: 1fr; }
   .card { min-height: 380px; padding: 32px; }
   .card-face { width: 160px; height: 160px; }
+  .kofi { padding: 24px 28px; flex-direction: column; align-items: flex-start; gap: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

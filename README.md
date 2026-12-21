@@ -4,7 +4,7 @@
 
 <h1 align="center">Quipu</h1>
 
-<p align="center"><a href="https://quipu-release.vercel.app"><b>Visit the website</b></a></p>
+<p align="center"><a href="https://quipu-release.vercel.app"><b>Visit the website</b></a> · <a href="https://ko-fi.com/byjustine"><b>Support on Ko-fi</b></a></p>
 
 **Get paid. Keep a straight face.**
 
@@ -55,6 +55,12 @@ A quipu was a set of knotted cords the Inca used to keep records. Quipu the app 
 ## Feedback
 
 Found something odd or want something added? [Open an issue](https://github.com/katniis/quipu-release/issues).
+
+## Support
+
+Quipu is free with no ads or account. If it helps you get paid, you can support it on Ko-fi:
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/byjustine)
 
 ## License
 

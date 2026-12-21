@@ -135,6 +135,15 @@
         <span class="f card-face" data-face="face-18" data-shape="square" data-fill="#c4a4fc"></span>
       </article>
     </div>
+    <div class="kofi rv">
+      <div class="kofi-copy">
+        <strong>Quipu is free.</strong>
+        <span>No ads, no account, no surprise paywall. If it helped you get paid, leave a tip on Ko-fi.</span>
+      </div>
+      <div class="kofi-btn-slot" id="kofi-btn">
+        <a class="btn kofi-fallback" href="https://ko-fi.com/byjustine" target="_blank" rel="noopener noreferrer">Support me on Ko-fi</a>
+      </div>
+    </div>
   </section>
 
   <section class="info">
@@ -165,9 +174,18 @@
   <p class="word" aria-label="quipu">
     <span class="l"><span class="f peek" data-face="lovestruck-25" data-shape="heart" data-fill="#ff849c"></span><b>q</b></span><span class="l"><span class="f peek" data-face="happy-14" data-shape="circle" data-fill="#8ce484"></span><b>u</b></span><span class="l i"><span class="f peek dot" data-face="face-4" data-shape="circle" data-fill="#748cff"></span><b>ı</b></span><span class="l"><span class="f peek" data-face="smug-44" data-shape="hexagon" data-fill="#e30b5c"></span><b>p</b></span><span class="l"><span class="f peek" data-face="happy-54" data-shape="clover" data-fill="#ffcc3a"></span><b>u</b></span>
   </p>
-  <div class="foot"><span>Quipu · invoicing made clear (and a little silly)</span><a href="https://github.com/katniis/quipu-release">github.com/katniis/quipu-release</a></div>
+  <div class="foot"><span>Quipu · invoicing made clear (and a little silly)</span><div class="foot-links"><a href="https://ko-fi.com/byjustine" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a><a href="https://github.com/katniis/quipu-release">github.com/katniis/quipu-release</a></div></div>
 </footer>
 
 <script type="module" src="/src/main.ts"></script>
+<script src="https://storage.ko-fi.com/cdn/scripts/overlay-widget.js"></script>
+<script>
+  window.kofiWidgetOverlay?.draw('byjustine', {
+    'type': 'floating-chat',
+    'floating-chat.donateButton.text': 'Support me',
+    'floating-chat.donateButton.background-color': '#e30b5c',
+    'floating-chat.donateButton.text-color': '#fff'
+  });
+</script>
 </body>
 </html>

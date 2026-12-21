@@ -214,4 +214,28 @@ document.querySelectorAll(".mq, .mani").forEach((el) =>
   }),
 );
 
+/* ---------- official Ko-fi button widget (uses getHTML to avoid document.writeln) ---------- */
+declare global {
+  interface Window {
+    kofiwidget2?: {
+      init(text: string, color: string, id: string): void;
+      getHTML(): string;
+    };
+  }
+}
+
+const kofiSlot = document.getElementById("kofi-btn");
+if (kofiSlot) {
+  const s = document.createElement("script");
+  s.src = "https://storage.ko-fi.com/cdn/widget/Widget_2.js";
+  s.async = true;
+  s.onload = () => {
+    if (!window.kofiwidget2) return;
+    window.kofiwidget2.init("Support me on Ko-fi", "#e30b5c", "byjustine");
+    kofiSlot.innerHTML = window.kofiwidget2.getHTML();
+    ScrollTrigger.refresh();
+  };
+  document.head.appendChild(s);
+}
+
 loadReleases().then(() => ScrollTrigger.refresh());
