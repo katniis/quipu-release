@@ -129,11 +129,28 @@ h1 .sticker { font-size: .5em; letter-spacing: -.035em; margin-top: .14em; }
 .tabs button { font: 500 15px var(--font); border: 0; background: transparent; padding: 10px 20px; border-radius: 999px; cursor: pointer; color: var(--sec); }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
 .rel { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.rel li { background: var(--card); border-radius: 24px; padding: 22px 26px; }
+.rel > li { background: var(--card); border-radius: 24px; padding: 22px 26px; }
 .rel .v { font-weight: 700; font-size: 20px; }
 .rel .d { color: var(--mu); font-size: 14px; margin-bottom: 8px; }
 .rel .notes { color: var(--sec); white-space: pre-line; font-size: 16px; margin-bottom: 10px; }
-.rel a { font-weight: 600; font-size: 15px; }
+.rel-more { margin: 4px 0 12px; }
+.rel-more > summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 15px; color: var(--ink); list-style: none; padding: 6px 12px; border-radius: 999px; background: #00000008; transition: background .15s; }
+.rel-more > summary::-webkit-details-marker { display: none; }
+.rel-more > summary::after { content: "↓"; font-size: 13px; transition: transform .2s; }
+.rel-more[open] > summary::after { transform: rotate(180deg); }
+.rel-more > summary:hover { background: #00000012; }
+.rel-body { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--sec); font-size: 15px; line-height: 1.55; }
+.rel-body > :first-child { margin-top: 0; }
+.rel-body > :last-child { margin-bottom: 0; }
+.rel-body h4 { color: var(--ink); font-size: 15px; font-weight: 700; margin: 16px 0 6px; }
+.rel-body p { margin: 0 0 10px; }
+.rel-body ul, .rel-body ol { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 4px; }
+.rel-body strong { color: var(--ink); font-weight: 600; }
+.rel-body blockquote { margin: 10px 0 12px; padding: 8px 14px; border-left: 3px solid var(--rasp); background: #00000005; border-radius: 0 10px 10px 0; }
+.rel-body pre { margin: 10px 0 12px; padding: 10px 12px; border-radius: 10px; background: #0000000a; overflow-x: auto; font-size: 13px; }
+.rel-body pre code { background: none; padding: 0; }
+.rel-body code { word-break: break-word; }
+.rel .rel-link { font-weight: 600; font-size: 15px; }
 .rel .empty { color: var(--sec); }
 .all { display: inline-block; margin-top: 18px; font-weight: 600; }
 .steps4 { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }

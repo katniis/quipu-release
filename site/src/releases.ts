@@ -8,6 +8,126 @@ const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector
 
 let releases: Release[] = [];
 
+function appendInline(parent: HTMLElement, text: string) {
+  // Matches `code`, **bold**, or [label](https?://...)
+  const re = /`([^`]+)`|\*\*([^*]+)\*\*|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) parent.append(text.slice(last, m.index));
+    if (m[1] !== undefined) {
+      const code = document.createElement("code");
+      code.textContent = m[1];
+      parent.append(code);
+    } else if (m[2] !== undefined) {
+      const strong = document.createElement("strong");
+      appendInline(strong, m[2]);
+      parent.append(strong);
+    } else if (m[3] !== undefined && m[4] !== undefined) {
+      const a = document.createElement("a");
+      a.href = m[4];
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = m[3];
+      parent.append(a);
+    }
+    last = re.lastIndex;
+  }
+  if (last < text.length) parent.append(text.slice(last));
+}
+
+function renderMarkdown(container: HTMLElement, md: string) {
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
+    if (line.startsWith("```")) {
+      const buf: string[] = [];
+      i++;
+      while (i < lines.length && !lines[i].startsWith("```")) buf.push(lines[i++]);
+      if (i < lines.length) i++;
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.textContent = buf.join("\n");
+      pre.append(code);
+      container.append(pre);
+      continue;
+    }
+    const heading = line.match(/^#{1,6}\s+(.*)$/);
+    if (heading) {
+      const h = document.createElement("h4");
+      appendInline(h, heading[1].trim());
+      container.append(h);
+      i++;
+      continue;
+    }
+    if (/^>\s?/.test(line)) {
+      const buf: string[] = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, ""));
+      const bq = document.createElement("blockquote");
+      appendInline(bq, buf.join(" ").trim());
+      container.append(bq);
+      continue;
+    }
+    if (/^[-*]\s+/.test(line)) {
+      const ul = document.createElement("ul");
+      while (i < lines.length && /^[-*]\s+/.test(lines[i])) {
+        const li = document.createElement("li");
+        appendInline(li, lines[i++].replace(/^[-*]\s+/, ""));
+        ul.append(li);
+      }
+      container.append(ul);
+      continue;
+    }
+    if (/^\d+\.\s+/.test(line)) {
+      const ol = document.createElement("ol");
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i])) {
+        const li = document.createElement("li");
+        appendInline(li, lines[i++].replace(/^\d+\.\s+/, ""));
+        ol.append(li);
+      }
+      container.append(ol);
+      continue;
+    }
+    const buf: string[] = [];
+    while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|```|>\s?|[-*]\s+|\d+\.\s+)/.test(lines[i])) {
+      buf.push(lines[i++].trim());
+    }
+    const p = document.createElement("p");
+    appendInline(p, buf.join(" "));
+    container.append(p);
+  }
+}
+
+function trimAtWord(text: string, max: number) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const space = cut.lastIndexOf(" ");
+  return (space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd() + "…";
+}
+
+function splitNotes(raw: string | null): { summary: string; rest: string } {
+  const text = (raw || "").replace(/\r\n/g, "\n").trim();
+  if (!text) return { summary: "No notes.", rest: "" };
+  const headingMatch = text.match(/^#{1,6}\s/m);
+  if (headingMatch && headingMatch.index !== undefined && headingMatch.index > 0) {
+    const intro = text.slice(0, headingMatch.index).trim();
+    const after = text.slice(headingMatch.index).trim();
+    if (intro.length <= 420) return { summary: intro, rest: after };
+    return { summary: trimAtWord(intro, 320), rest: text };
+  }
+  if (text.length <= 320) return { summary: text, rest: "" };
+  const paraEnd = text.indexOf("\n\n");
+  if (paraEnd > 0 && paraEnd <= 400) {
+    return { summary: text.slice(0, paraEnd).trim(), rest: text.slice(paraEnd + 2).trim() };
+  }
+  return { summary: trimAtWord(text, 300), rest: text };
+}
+
 function render(product: "mobile" | "desktop") {
   const list = releases.filter((r) => r.tag_name.startsWith(product + "-v"));
   const ul = $("#rel");
@@ -21,11 +141,41 @@ function render(product: "mobile" | "desktop") {
   }
   for (const r of list) {
     const li = document.createElement("li");
-    li.innerHTML = '<div class="v"></div><div class="d"></div><div class="notes"></div><a>View release →</a>';
-    li.querySelector(".v")!.textContent = r.tag_name.replace(product + "-", "") + (r.prerelease ? " · beta" : "");
-    li.querySelector(".d")!.textContent = fmtDate(r.published_at);
-    li.querySelector(".notes")!.textContent = (r.body || "No notes.").slice(0, 400); // textContent: notes are untrusted
-    li.querySelector("a")!.href = r.html_url;
+    const v = document.createElement("div");
+    v.className = "v";
+    v.textContent = r.tag_name.replace(product + "-", "") + (r.prerelease ? " · beta" : "");
+
+    const d = document.createElement("div");
+    d.className = "d";
+    d.textContent = fmtDate(r.published_at);
+
+    const { summary, rest } = splitNotes(r.body);
+    const notes = document.createElement("div");
+    notes.className = "notes";
+    appendInline(notes, summary);
+
+    li.append(v, d, notes);
+
+    if (rest) {
+      const details = document.createElement("details");
+      details.className = "rel-more";
+      const toggle = document.createElement("summary");
+      toggle.textContent = "Read full notes";
+      const body = document.createElement("div");
+      body.className = "rel-body";
+      renderMarkdown(body, rest);
+      details.append(toggle, body);
+      details.addEventListener("toggle", () => {
+        toggle.textContent = details.open ? "Show less" : "Read full notes";
+      });
+      li.append(details);
+    }
+
+    const a = document.createElement("a");
+    a.className = "rel-link";
+    a.href = r.html_url;
+    a.textContent = "View release →";
+    li.append(a);
     ul.append(li);
   }
 }
