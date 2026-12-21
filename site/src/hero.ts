@@ -164,19 +164,18 @@ export function initHero(canvas: HTMLCanvasElement) {
     gsap.to(it.g.rotation, { z: it.rz + Math.PI * 2, duration: 1, ease: "back.out(1.6)", onComplete: () => void (it.g.rotation.z = it.rz) });
   });
 
-  let progress = 0, on = true, grow = reduced ? 1 : 0;
+  let on = true, grow = reduced ? 1 : 0;
   const look = new THREE.Vector3();
   const render = (t: number) => {
     if (!on) return;
     const now = performance.now();
     look.set(ptr.x * halfH * camera.aspect, ptr.y * halfH, 6);
-    const spread = 1 + progress * 1.4;
     for (const it of items) {
       if (!it.shown) continue;
       const g = it.g;
       g.scale.setScalar(it.s * grow);
-      g.position.x = it.x * spread;
-      g.position.y = it.y * spread + (reduced ? 0 : Math.sin(t * it.sp + it.ph) * 0.12) + progress * 2;
+      g.position.x = it.x;
+      g.position.y = it.y + (reduced ? 0 : Math.sin(t * it.sp + it.ph) * 0.12);
       const ty = THREE.MathUtils.clamp((look.x - g.position.x) * 0.1, -0.7, 0.7);
       const tx = THREE.MathUtils.clamp(-(look.y - g.position.y) * 0.1, -0.55, 0.55);
       g.rotation.y += (ty - g.rotation.y) * 0.08;
@@ -212,7 +211,6 @@ export function initHero(canvas: HTMLCanvasElement) {
 
   return {
     render,
-    setProgress: (p: number) => void (progress = p),
     setActive(v: boolean) {
       if (v === on) return;
       on = v;
