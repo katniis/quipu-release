@@ -186,6 +186,93 @@ footer { padding: 10vw var(--pad) 32px; overflow: hidden; }
 
 .fx .rv { opacity: 0; }
 
+/* secret download stats dialog (opened via #stats, ?stats, or 5 taps on the logo) */
+.stats-dlg {
+  width: min(460px, calc(100% - 28px));
+  max-height: calc(100svh - 32px);
+  overflow: auto;
+  border: 0;
+  border-radius: 32px;
+  padding: 26px;
+  background: var(--card);
+  color: var(--ink);
+  font: 400 16px/1.45 var(--font);
+  box-shadow: 0 32px 80px -24px #00000066;
+}
+.stats-dlg::backdrop { background: #10142099; backdrop-filter: blur(6px); }
+.stats-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+.stats-chip { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; }
+.stats-close {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: #0000000d;
+  color: var(--ink);
+  font: 500 24px/1 var(--font);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background .15s;
+}
+.stats-close:hover { background: #00000018; }
+.stats-close:focus-visible, .stats-refresh:focus-visible { outline: 2px solid var(--rasp); outline-offset: 2px; }
+.stats-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.stats-total { font-size: clamp(56px, 14vw, 84px); line-height: .9; letter-spacing: -.06em; margin: 0; font-variant-numeric: tabular-nums; }
+.stats-label { margin: 8px 0 0; color: var(--sec); font-size: 15px; font-weight: 500; }
+.stats-face { width: 88px; height: 88px; flex: none; transform: rotate(8deg); }
+.stats-pills { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stats-pill { border-radius: 18px; padding: 12px 14px; background: var(--bg); }
+.stats-pill.android { background: var(--received); }
+.stats-pill.desktop { background: var(--open); }
+.stats-pill b { display: block; font-size: 22px; line-height: 1.05; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.stats-pill span { display: block; font-size: 12px; font-weight: 500; color: var(--sec); margin-top: 2px; }
+.stats-list { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 10px; }
+.stats-rel { border-radius: 20px; padding: 14px 16px; background: var(--bg); }
+.stats-rel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.stats-rel-head strong { font-size: 15px; letter-spacing: -.01em; }
+.stats-rel-head span { font-size: 13px; color: var(--mu); white-space: nowrap; }
+.stats-asset { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; border-top: 1px solid #00000010; }
+.stats-asset + .stats-asset { margin-top: 8px; }
+.stats-asset-name { font-size: 14px; color: var(--sec); overflow-wrap: anywhere; }
+.stats-asset-size { display: block; font-size: 12px; color: var(--mu); }
+.stats-count {
+  flex: none;
+  min-width: 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.stats-empty { border-radius: 20px; padding: 18px 16px; background: var(--bg); color: var(--sec); font-size: 15px; }
+.stats-foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.stats-note { margin: 0; font-size: 12px; color: var(--mu); line-height: 1.4; }
+.stats-refresh {
+  flex: none;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rasp);
+  color: #fff;
+  font: 600 14px var(--font);
+  cursor: pointer;
+  transition: transform .15s, opacity .15s;
+}
+.stats-refresh:hover:not(:disabled) { transform: translateY(-1px); }
+.stats-refresh:disabled { opacity: .6; cursor: default; }
+@media (prefers-reduced-motion: no-preference) {
+  .stats-dlg[open] { animation: stats-pop .26s cubic-bezier(.2,1.25,.4,1); }
+  @keyframes stats-pop {
+    from { opacity: 0; transform: translateY(14px) scale(.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+
 @media (max-width: 860px) {
   .navlinks a:not(.get), .hint { display: none; }
   .brand img { width: 40px; height: 40px; }

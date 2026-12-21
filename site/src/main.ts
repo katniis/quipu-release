@@ -4,6 +4,7 @@ import { mountAll, tickFaces, reduced } from "./faces/live";
 import { initHero } from "./hero";
 import { loadReleases } from "./releases";
 import { buildQuipu } from "./quipu";
+import { initSecretStats } from "./stats";
 
 gsap.registerPlugin(ScrollTrigger);
 document.documentElement.classList.add(reduced ? "no-fx" : "fx");
@@ -238,4 +239,5 @@ if (kofiSlot) {
   document.head.appendChild(s);
 }
 
+initSecretStats();
 loadReleases().then(() => ScrollTrigger.refresh());

@@ -1,12 +1,50 @@
 // Release list and download links from this repo's GitHub Releases (tags mobile-vX.Y.Z / desktop-vX.Y.Z).
 const REPO = "katniis/quipu-release";
-type Release = { tag_name: string; draft: boolean; prerelease: boolean; published_at: string; body: string | null; html_url: string; assets: { name: string; size: number; browser_download_url: string }[] };
+export type ReleaseAsset = { name: string; size: number; download_count: number; browser_download_url: string };
+export type Release = {
+  tag_name: string;
+  draft: boolean;
+  prerelease: boolean;
+  published_at: string;
+  body: string | null;
+  html_url: string;
+  assets: ReleaseAsset[];
+};
+export type ReleaseState = { releases: Release[]; loading: boolean; error: boolean; updatedAt: number | null };
+
+declare global {
+  interface Window {
+    va?: (event: string, payload?: Record<string, unknown>) => void;
+  }
+}
 
 const fmtDate = (s: string) => new Date(s).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 const fmtSize = (b: number) => (b / 1048576).toFixed(1) + " MB";
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 
 let releases: Release[] = [];
+let loading = true;
+let error = false;
+let updatedAt: number | null = null;
+let activeProduct: "mobile" | "desktop" = "mobile";
+let inFlight: Promise<void> | null = null;
+const listeners = new Set<(state: ReleaseState) => void>();
+
+export const getReleaseState = (): ReleaseState => ({ releases, loading, error, updatedAt });
+
+export function onReleaseState(fn: (state: ReleaseState) => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+const emit = () => {
+  const state = getReleaseState();
+  for (const fn of listeners) fn(state);
+};
+
+function trackDownload(platform: "android" | "desktop", placement: string, version: string) {
+  window.va?.("event", { name: "download_click", data: { platform, placement, version } });
+}
 
 function appendInline(parent: HTMLElement, text: string) {
   // Matches `code`, **bold**, or [label](https?://...)
@@ -197,21 +235,51 @@ function apply() {
   }
 }
 
+export function refreshReleases(): Promise<void> {
+  if (inFlight) return inFlight;
+  loading = true;
+  error = false;
+  emit();
+  inFlight = (async () => {
+    try {
+      // shortcut: unauthenticated GitHub API, 60 req/hour per visitor IP; fine for a release page, add caching if it grows
+      const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`, { cache: "no-store" });
+      if (!res.ok) throw new Error(String(res.status));
+      releases = ((await res.json()) as Release[]).filter((r) => !r.draft);
+      updatedAt = Date.now();
+      apply();
+      render(activeProduct);
+    } catch {
+      error = true;
+      if (!releases.length) {
+        $("#rel").innerHTML = '<li class="empty">Couldn\'t load releases. See them on GitHub.</li>';
+      }
+    } finally {
+      loading = false;
+      inFlight = null;
+      emit();
+    }
+  })();
+  return inFlight;
+}
+
 export async function loadReleases() {
   document.querySelectorAll<HTMLButtonElement>(".tabs button").forEach((b) =>
     b.addEventListener("click", () => {
+      activeProduct = b.dataset.p as "mobile" | "desktop";
       document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-      render(b.dataset.p as "mobile" | "desktop");
+      render(activeProduct);
     }),
   );
-  try {
-    // shortcut: unauthenticated GitHub API, 60 req/hour per visitor IP; fine for a release page, add caching if it grows
-    const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`);
-    if (!res.ok) throw new Error(String(res.status));
-    releases = ((await res.json()) as Release[]).filter((r) => !r.draft);
-    apply();
-    render("mobile");
-  } catch {
-    $("#rel").innerHTML = '<li class="empty">Couldn\'t load releases. See them on GitHub.</li>';
-  }
+  document.querySelectorAll<HTMLAnchorElement>(".js-apk").forEach((a) =>
+    a.addEventListener("click", () => {
+      const mobile = releases.find((r) => r.tag_name.startsWith("mobile-v"));
+      trackDownload("android", a.closest(".hero") ? "hero" : "download-card", mobile?.tag_name ?? "unknown");
+    }),
+  );
+  document.querySelector<HTMLAnchorElement>(".js-dbtn")?.addEventListener("click", () => {
+    const desktop = releases.find((r) => r.tag_name.startsWith("desktop-v"));
+    if (desktop) trackDownload("desktop", "download-card", desktop.tag_name);
+  });
+  await refreshReleases();
 }
