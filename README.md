@@ -52,6 +52,15 @@ The flip side: if you lose your phone without a backup, your records go with it.
 
 A quipu was a set of knotted cords the Inca used to keep records. Quipu the app borrows the idea: invoices hang like cords, and every payment ties a knot.
 
+## Logos
+
+Same mark, three colors — one for each home Quipu lives on:
+
+| Mobile (Android) | Website | Desktop (coming soon) |
+| :---: | :---: | :---: |
+| <img src="site/public/img/icon-mobile.svg" alt="Quipu mobile logo (green)" width="72"> | <img src="site/public/img/icon.svg" alt="Quipu website logo (raspberry)" width="72"> | <img src="site/public/img/icon-desktop.svg" alt="Quipu desktop logo (lavender)" width="72"> |
+| Green `#8ce484` | Raspberry `#e30b5c` | Lavender `#c4a4fc` |
+
 ## Feedback
 
 Found something odd or want something added? [Open an issue](https://github.com/katniis/quipu-release/issues).
