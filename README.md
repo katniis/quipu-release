@@ -14,12 +14,13 @@ No account. No server. No cloud. Just who owes you.
 
 ## Download
 
-Get it from **[the website](https://quipu-release.vercel.app)**.
+Get it from **[the website](https://quipu-release.vercel.app)**. Each version wears the same mark in its own color — raspberry for web, green for Android, and lavender for desktop.
 
-| | Status | |
-|---|---|---|
-| **Android** | Available now | [Get the latest release](https://github.com/katniis/quipu-release/releases) |
-| **Desktop** (Windows, macOS, Linux) | Coming soon | Watch this repo and you'll get pinged when it's ready |
+| | Platform | Status | |
+| :---: |---|---|---|
+| <img src="site/public/img/icon.svg" alt="Quipu website logo (raspberry)" width="36"> | **Website** | Live | [Visit the website](https://quipu-release.vercel.app) |
+| <img src="site/public/img/icon-mobile.svg" alt="Quipu mobile logo (green)" width="36"> | **Android** | Available now | [Get the latest release](https://github.com/katniis/quipu-release/releases) |
+| <img src="site/public/img/icon-desktop.svg" alt="Quipu desktop logo (lavender)" width="36"> | **Desktop** (Windows, macOS, Linux) | Coming soon | Watch this repo and you'll get pinged when it's ready |
 
 This repo is the home for every Quipu release. Each new build of the phone app and the desktop app lands here.
 
@@ -51,15 +52,6 @@ The flip side: if you lose your phone without a backup, your records go with it.
 ## Why "Quipu"?
 
 A quipu was a set of knotted cords the Inca used to keep records. Quipu the app borrows the idea: invoices hang like cords, and every payment ties a knot.
-
-## Logos
-
-Same mark, three colors — one for each home Quipu lives on:
-
-| Mobile (Android) | Website | Desktop (coming soon) |
-| :---: | :---: | :---: |
-| <img src="site/public/img/icon-mobile.svg" alt="Quipu mobile logo (green)" width="72"> | <img src="site/public/img/icon.svg" alt="Quipu website logo (raspberry)" width="72"> | <img src="site/public/img/icon-desktop.svg" alt="Quipu desktop logo (lavender)" width="72"> |
-| Green `#8ce484` | Raspberry `#e30b5c` | Lavender `#c4a4fc` |
 
 ## Feedback
 
