@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quipu — Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e30b5c">
+<link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="admin-body">
+
+<main class="admin-shell">
+  <header class="admin-top">
+    <a class="brand" href="./"><img src="/img/icon.svg" alt="" width="40" height="40"><span>Quipu Admin</span></a>
+    <a class="admin-back" href="./">← Back to site</a>
+  </header>
+
+  <section class="admin-card" id="admin-login-card">
+    <span class="preview-kicker">Private moderation</span>
+    <h1>Owner sign-in</h1>
+    <p class="admin-sub">Only you can see pending reviews and user suggestions. Approved reviews appear on the public site.</p>
+    <div class="admin-setup" id="admin-setup-note" hidden>
+      <strong>Server password not set yet.</strong>
+      <span>Set <code>ADMIN_PASSWORD</code> in your Vercel environment variables (or <code>site/.env.local</code> for local dev).</span>
+    </div>
+    <form class="admin-login" id="admin-login-form">
+      <label class="field">
+        <span>Admin password</span>
+        <input type="password" name="password" autocomplete="current-password" required placeholder="Enter admin password">
+      </label>
+      <p class="form-status is-err" id="admin-login-error" role="alert"></p>
+      <button type="submit" class="btn">Unlock panel</button>
+    </form>
+  </section>
+
+  <section class="admin-dash" id="admin-dash" hidden>
+    <div class="admin-bar">
+      <div class="admin-bar-info">
+        <h1>Moderation</h1>
+        <span class="admin-storage" id="admin-storage">Storage: —</span>
+      </div>
+      <div class="admin-bar-actions">
+        <button type="button" class="admin-act is-ghost" id="admin-refresh">Refresh</button>
+        <button type="button" class="admin-act is-ghost" id="admin-logout">Sign out</button>
+      </div>
+    </div>
+
+    <ul class="admin-counts" id="admin-counts"></ul>
+
+    <div class="admin-banner" id="admin-banner" hidden></div>
+
+    <div class="admin-controls">
+      <div class="tabs admin-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="reviews">Reviews</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="suggestions">Suggestions</button>
+      </div>
+      <div class="admin-filters" id="admin-filters"></div>
+    </div>
+
+    <div class="admin-list" id="admin-list" aria-live="polite"></div>
+  </section>
+</main>
+
+<script type="module" src="/src/admin.ts"></script>
+</body>
+</html>

@@ -3,16 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quipu</title>
-<meta name="description" content="Quipu: on-device invoicing for independent business owners. Free for Android. Desktop coming soon.">
+<title>Quipu — Get paid. Keep a straight face.</title>
+<meta name="description" content="On-device invoicing for independent business owners. No account, no server, no cloud. Free for Android; desktop coming soon.">
+<meta name="application-name" content="Quipu">
+<meta name="apple-mobile-web-app-title" content="Quipu">
+<meta name="author" content="Quipu">
+<meta name="keywords" content="Quipu, invoicing app, Android invoicing, offline invoicing, on-device invoicing, freelance invoice, small business invoicing, recurring invoices, PDF invoice">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#e30b5c">
+<link rel="canonical" href="https://quipu-release.vercel.app/">
+<link rel="icon" type="image/svg+xml" href="/img/icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quipu">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://quipu-release.vercel.app/">
 <meta property="og:title" content="Quipu — Get paid. Keep a straight face.">
 <meta property="og:description" content="On-device invoicing for independent business owners. No account, no server, no cloud. Free for Android.">
-<meta property="og:type" content="website">
 <meta property="og:image" content="https://quipu-release.vercel.app/img/og.png">
+<meta property="og:image:secure_url" content="https://quipu-release.vercel.app/img/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Quipu — On-device invoicing for solo businesses, with an Android phone showing ₱47,000.00 owed and a six-month quipu cord chart">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:url" content="https://quipu-release.vercel.app/">
+<meta name="twitter:title" content="Quipu — Get paid. Keep a straight face.">
+<meta name="twitter:description" content="On-device invoicing for independent business owners. No account, no server, no cloud. Free for Android.">
 <meta name="twitter:image" content="https://quipu-release.vercel.app/img/og.png">
-<meta name="theme-color" content="#e30b5c">
-<link rel="icon" href="/img/icon.svg">
+<meta name="twitter:image:alt" content="Quipu — On-device invoicing for solo businesses, with an Android phone showing ₱47,000.00 owed and a six-month quipu cord chart">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Quipu",
+  "description": "On-device invoicing for independent business owners. No account, no server, no cloud. Free for Android.",
+  "url": "https://quipu-release.vercel.app/",
+  "image": "https://quipu-release.vercel.app/img/og.png",
+  "screenshot": "https://quipu-release.vercel.app/img/preview-01-home.webp",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Android 7.0+",
+  "downloadUrl": "https://github.com/katniis/quipu-release/releases",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@500;600&display=swap" rel="stylesheet">
@@ -29,6 +67,7 @@
     <a href="#moods">Moods</a>
     <a href="#preview">Preview</a>
     <a href="#releases">Releases</a>
+    <a href="#reviews">Reviews</a>
     <a href="https://ko-fi.com/byjustine" target="_blank" rel="noopener noreferrer">Support</a>
     <a class="get" href="#download">Get the app</a>
   </div>
@@ -227,6 +266,87 @@
         <li><b>Install</b><span>Tap Install. Newer versions install over the top.</span></li>
         <li><b>Back up</b><span>Set up your business, then tap Back up now so you always have a copy.</span></li>
       </ol>
+    </div>
+  </section>
+
+  <section class="community" id="reviews">
+    <div class="community-head rv">
+      <span class="preview-kicker">Community</span>
+      <h2>Say how it feels.</h2>
+    </div>
+
+    <div class="reviews-grid" id="reviews-list" aria-live="polite" hidden></div>
+
+    <div class="forms-grid">
+      <form class="form-card rv" id="review-form" novalidate>
+        <div class="form-head">
+          <span class="chip">Reviewed before posting</span>
+          <h3>Leave a review</h3>
+          <p>Share how Quipu helps you get paid. Submissions wait for approval before showing on the site.</p>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <div class="field">
+          <span>Rating</span>
+          <input type="hidden" name="rating" value="5">
+          <div class="star-row" role="radiogroup" aria-label="Rating out of 5 stars">
+            <button type="button" class="star-btn is-on" data-star="1" role="radio" aria-checked="false" aria-label="1 star">★</button>
+            <button type="button" class="star-btn is-on" data-star="2" role="radio" aria-checked="false" aria-label="2 stars">★</button>
+            <button type="button" class="star-btn is-on" data-star="3" role="radio" aria-checked="false" aria-label="3 stars">★</button>
+            <button type="button" class="star-btn is-on" data-star="4" role="radio" aria-checked="false" aria-label="4 stars">★</button>
+            <button type="button" class="star-btn is-on" data-star="5" role="radio" aria-checked="true" aria-label="5 stars">★</button>
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Your name</span>
+            <input type="text" name="name" maxlength="60" required placeholder="e.g. Marco Reyes">
+          </label>
+          <label class="field">
+            <span>Work or business (optional)</span>
+            <input type="text" name="role" maxlength="80" placeholder="e.g. Freelance designer">
+          </label>
+        </div>
+        <label class="field">
+          <span>Your review</span>
+          <textarea name="message" rows="4" maxlength="1000" required placeholder="What's been most helpful?"></textarea>
+        </label>
+        <p class="form-status" id="review-status" aria-live="polite"></p>
+        <button type="submit" class="btn">Submit review</button>
+      </form>
+
+      <form class="form-card is-suggestion rv" id="suggestion-form" novalidate>
+        <div class="form-head">
+          <span class="chip soft">Private to the maker</span>
+          <h3>Send a suggestion</h3>
+          <p>Got a feature idea, quirk, or rough edge? Drop it here — only the maker reads these.</p>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Topic</span>
+            <select name="category">
+              <option value="Feature">Feature idea</option>
+              <option value="UI / Feel">UI / Feel</option>
+              <option value="Bug">Bug report</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Name or contact (optional)</span>
+            <input type="text" name="name" maxlength="80" placeholder="Optional — stay anonymous">
+          </label>
+        </div>
+        <label class="field">
+          <span>Your suggestion</span>
+          <textarea name="message" rows="4" maxlength="1500" required placeholder="Tell us what would make Quipu better…"></textarea>
+        </label>
+        <p class="form-status" id="suggestion-status" aria-live="polite"></p>
+        <button type="submit" class="btn ghost">Send suggestion</button>
+      </form>
     </div>
   </section>
 </main>

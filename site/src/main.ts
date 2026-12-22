@@ -5,6 +5,7 @@ import { initHero } from "./hero";
 import { loadReleases } from "./releases";
 import { buildQuipu } from "./quipu";
 import { initSecretStats } from "./stats";
+import { initCommunity } from "./community";
 
 gsap.registerPlugin(ScrollTrigger);
 document.documentElement.classList.add(reduced ? "no-fx" : "fx");
@@ -342,3 +343,4 @@ if (kofiSlot) {
 
 initSecretStats();
 loadReleases().then(() => ScrollTrigger.refresh());
+initCommunity().then(() => ScrollTrigger.refresh());
