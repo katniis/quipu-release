@@ -1,7 +1,7 @@
-import { checkRateLimit } from "./_lib/auth";
-import { getClientIp, readJsonBody, sanitizeText, sendJson } from "./_lib/http";
-import { StorageConfigError, createReview, listReviews } from "./_lib/store";
-import type { ApiRequest, ApiResponse, PublicReview } from "./_lib/types";
+import { checkRateLimit } from "./_lib/auth.js";
+import { getClientIp, readJsonBody, sanitizeText, sendJson } from "./_lib/http.js";
+import { StorageConfigError, createReview, listReviews } from "./_lib/store.js";
+import type { ApiRequest, ApiResponse, PublicReview } from "./_lib/types.js";
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   try {

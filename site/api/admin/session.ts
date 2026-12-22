@@ -5,10 +5,10 @@ import {
   getAdminConfig,
   isAdminAuthenticated,
   verifyAdminPassword,
-} from "../_lib/auth";
-import { getClientIp, readJsonBody, sanitizeText, sendJson } from "../_lib/http";
-import { getStorageInfo } from "../_lib/store";
-import type { ApiRequest, ApiResponse } from "../_lib/types";
+} from "../_lib/auth.js";
+import { getClientIp, readJsonBody, sanitizeText, sendJson } from "../_lib/http.js";
+import { getStorageInfo } from "../_lib/store.js";
+import type { ApiRequest, ApiResponse } from "../_lib/types.js";
 
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   const config = getAdminConfig();

@@ -1,12 +1,12 @@
-import { isAdminAuthenticated } from "../_lib/auth";
-import { getQueryParam, readJsonBody, sanitizeText, sendJson } from "../_lib/http";
+import { isAdminAuthenticated } from "../_lib/auth.js";
+import { getQueryParam, readJsonBody, sanitizeText, sendJson } from "../_lib/http.js";
 import {
   StorageConfigError,
   deleteSuggestion,
   listSuggestions,
   updateSuggestionStatus,
-} from "../_lib/store";
-import type { ApiRequest, ApiResponse, SuggestionStatus } from "../_lib/types";
+} from "../_lib/store.js";
+import type { ApiRequest, ApiResponse, SuggestionStatus } from "../_lib/types.js";
 
 const STATUSES = new Set<SuggestionStatus>(["new", "noted", "done"]);
 

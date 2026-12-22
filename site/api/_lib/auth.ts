@@ -1,6 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { getHeader, loadLocalEnv } from "./http";
-import type { ApiRequest } from "./types";
+import { getHeader, loadLocalEnv } from "./http.js";
+import type { ApiRequest } from "./types.js";
 
 const COOKIE_NAME = "quipu_admin";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;

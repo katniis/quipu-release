@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { loadLocalEnv } from "./http";
+import { loadLocalEnv } from "./http.js";
 import type {
   ReviewRecord,
   ReviewStatus,
   SuggestionCategory,
   SuggestionRecord,
   SuggestionStatus,
-} from "./types";
+} from "./types.js";
 
 export class StorageConfigError extends Error {
   constructor(message: string) {

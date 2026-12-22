@@ -1,7 +1,7 @@
-import { checkRateLimit } from "./_lib/auth";
-import { getClientIp, readJsonBody, sanitizeText, sendJson } from "./_lib/http";
-import { StorageConfigError, createSuggestion } from "./_lib/store";
-import type { ApiRequest, ApiResponse, SuggestionCategory } from "./_lib/types";
+import { checkRateLimit } from "./_lib/auth.js";
+import { getClientIp, readJsonBody, sanitizeText, sendJson } from "./_lib/http.js";
+import { StorageConfigError, createSuggestion } from "./_lib/store.js";
+import type { ApiRequest, ApiResponse, SuggestionCategory } from "./_lib/types.js";
 
 const CATEGORIES = new Set<SuggestionCategory>(["Feature", "Bug", "UI / Feel", "Other"]);
 
