@@ -1,6 +1,6 @@
 import { checkRateLimit } from "./_lib/auth.js";
 import { getClientIp, readJsonBody, sanitizeText, sendJson } from "./_lib/http.js";
-import { StorageConfigError, createSuggestion } from "./_lib/store.js";
+import { StorageConfigError, StoreLimitError, createSuggestion } from "./_lib/store.js";
 import type { ApiRequest, ApiResponse, SuggestionCategory } from "./_lib/types.js";
 
 const CATEGORIES = new Set<SuggestionCategory>(["Feature", "Bug", "UI / Feel", "Other"]);
@@ -13,7 +13,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     }
 
     const ip = getClientIp(req);
-    if (!checkRateLimit(`suggestion:${ip}`, 8, 10 * 60 * 1000)) {
+    if (!(await checkRateLimit(`suggestion:${ip}`, 8, 10 * 60 * 1000))) {
       sendJson(res, 429, { error: "Too many submissions. Please try again in a few minutes." });
       return;
     }
@@ -39,6 +39,10 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
   } catch (err) {
     if (err instanceof StorageConfigError) {
       sendJson(res, 503, { error: err.message });
+      return;
+    }
+    if (err instanceof StoreLimitError) {
+      sendJson(res, 429, { error: err.message });
       return;
     }
     if (err instanceof Error && (err.message === "BODY_TOO_LARGE" || err.message === "INVALID_JSON" || err instanceof SyntaxError)) {

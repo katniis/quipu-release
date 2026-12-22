@@ -17,6 +17,13 @@ export class StorageConfigError extends Error {
   }
 }
 
+export class StoreLimitError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "StoreLimitError";
+  }
+}
+
 export type StorageDriver = "upstash" | "supabase" | "local" | "unconfigured";
 
 interface LocalData {
@@ -26,6 +33,15 @@ interface LocalData {
 
 const REDIS_REVIEWS_KEY = "quipu:reviews:v1";
 const REDIS_SUGGESTIONS_KEY = "quipu:suggestions:v1";
+const REDIS_RATE_PREFIX = "quipu:rl:v1:";
+const MAX_STORED_REVIEWS = 500;
+const MAX_STORED_SUGGESTIONS = 500;
+
+interface LocalRateEntry {
+  count: number;
+  resetAt: number;
+}
+const localRateBuckets = new Map<string, LocalRateEntry>();
 
 function getStorageEnv() {
   loadLocalEnv();
@@ -94,6 +110,53 @@ async function redisCmd<T>(url: string, token: string, cmd: unknown[]): Promise<
   const payload = (await res.json()) as { result?: T; error?: string };
   if (payload.error) throw new Error(payload.error);
   return payload.result as T;
+}
+
+async function redisPipeline(url: string, token: string, cmds: unknown[][]): Promise<Array<{ result?: unknown; error?: string }>> {
+  const base = url.replace(/\/+$/, "");
+  const res = await fetch(`${base}/pipeline`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(cmds),
+  });
+  if (!res.ok) {
+    throw new Error(`Redis pipeline error ${res.status}`);
+  }
+  return (await res.json()) as Array<{ result?: unknown; error?: string }>;
+}
+
+export async function incrementRateCounter(key: string, windowMs: number): Promise<number> {
+  const env = getStorageEnv();
+  if (env.driver === "upstash") {
+    const fullKey = `${REDIS_RATE_PREFIX}${key}`;
+    const results = await redisPipeline(env.kvUrl, env.kvToken, [
+      ["INCR", fullKey],
+      ["PTTL", fullKey],
+    ]);
+    const count = Number(results[0]?.result ?? 1);
+    const pttl = Number(results[1]?.result ?? -1);
+    if (pttl < 0) {
+      await redisCmd(env.kvUrl, env.kvToken, ["PEXPIRE", fullKey, windowMs]);
+    }
+    return count;
+  }
+
+  const now = Date.now();
+  if (localRateBuckets.size > 200) {
+    for (const [k, entry] of localRateBuckets) {
+      if (entry.resetAt <= now) localRateBuckets.delete(k);
+    }
+  }
+  const existing = localRateBuckets.get(key);
+  if (!existing || existing.resetAt <= now) {
+    localRateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return 1;
+  }
+  existing.count += 1;
+  return existing.count;
 }
 
 function parseRedisHash<T>(raw: unknown): T[] {
@@ -245,11 +308,18 @@ export async function createReview(input: {
 
   if (env.driver === "local") {
     const data = readLocal();
+    if (data.reviews.length >= MAX_STORED_REVIEWS) {
+      throw new StoreLimitError("Review queue is currently full.");
+    }
     data.reviews.unshift(record);
     writeLocal(data);
     return record;
   }
   if (env.driver === "upstash") {
+    const len = await redisCmd<number>(env.kvUrl, env.kvToken, ["HLEN", REDIS_REVIEWS_KEY]);
+    if (len >= MAX_STORED_REVIEWS) {
+      throw new StoreLimitError("Review queue is currently full.");
+    }
     await redisCmd(env.kvUrl, env.kvToken, [
       "HSET",
       REDIS_REVIEWS_KEY,
@@ -381,11 +451,18 @@ export async function createSuggestion(input: {
 
   if (env.driver === "local") {
     const data = readLocal();
+    if (data.suggestions.length >= MAX_STORED_SUGGESTIONS) {
+      throw new StoreLimitError("Suggestion box is currently full.");
+    }
     data.suggestions.unshift(record);
     writeLocal(data);
     return record;
   }
   if (env.driver === "upstash") {
+    const len = await redisCmd<number>(env.kvUrl, env.kvToken, ["HLEN", REDIS_SUGGESTIONS_KEY]);
+    if (len >= MAX_STORED_SUGGESTIONS) {
+      throw new StoreLimitError("Suggestion box is currently full.");
+    }
     await redisCmd(env.kvUrl, env.kvToken, [
       "HSET",
       REDIS_SUGGESTIONS_KEY,

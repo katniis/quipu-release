@@ -1,27 +1,30 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { getHeader, loadLocalEnv } from "./http.js";
+import { incrementRateCounter } from "./store.js";
 import type { ApiRequest } from "./types.js";
 
 const COOKIE_NAME = "quipu_admin";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-interface RateEntry {
-  count: number;
-  resetAt: number;
+export async function checkRateLimit(key: string, max: number, windowMs: number): Promise<boolean> {
+  const count = await incrementRateCounter(key, windowMs);
+  return count <= max;
 }
 
-const rateBuckets = new Map<string, RateEntry>();
-
-export function checkRateLimit(key: string, max: number, windowMs: number): boolean {
-  const now = Date.now();
-  const entry = rateBuckets.get(key);
-  if (!entry || entry.resetAt <= now) {
-    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
-    return true;
+export function isSameOrigin(req: ApiRequest): boolean {
+  const fetchSite = getHeader(req, "sec-fetch-site").toLowerCase();
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") {
+    return false;
   }
-  if (entry.count >= max) return false;
-  entry.count += 1;
-  return true;
+  const origin = getHeader(req, "origin");
+  if (!origin) return true;
+  const host = (getHeader(req, "x-forwarded-host") || getHeader(req, "host")).split(",")[0].trim().toLowerCase();
+  if (!host) return false;
+  try {
+    return new URL(origin).host.toLowerCase() === host;
+  } catch {
+    return false;
+  }
 }
 
 export function getAdminConfig(): { configured: boolean; password: string; secret: string } {
@@ -64,7 +67,7 @@ export function createSessionCookie(req: ApiRequest): string {
     `${COOKIE_NAME}=${payloadB64}.${sig}`,
     "HttpOnly",
     "Path=/",
-    "SameSite=Lax",
+    "SameSite=Strict",
     `Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`,
   ];
   if (secure) parts.push("Secure");
@@ -78,7 +81,7 @@ export function clearSessionCookie(req: ApiRequest): string {
     `${COOKIE_NAME}=`,
     "HttpOnly",
     "Path=/",
-    "SameSite=Lax",
+    "SameSite=Strict",
     "Max-Age=0",
   ];
   if (secure) parts.push("Secure");

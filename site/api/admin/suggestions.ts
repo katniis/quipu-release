@@ -1,4 +1,4 @@
-import { isAdminAuthenticated } from "../_lib/auth.js";
+import { isAdminAuthenticated, isSameOrigin } from "../_lib/auth.js";
 import { getQueryParam, readJsonBody, sanitizeText, sendJson } from "../_lib/http.js";
 import {
   StorageConfigError,
@@ -13,6 +13,10 @@ const STATUSES = new Set<SuggestionStatus>(["new", "noted", "done"]);
 export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (!isAdminAuthenticated(req)) {
     sendJson(res, 401, { error: "Unauthorized" });
+    return;
+  }
+  if (req.method !== "GET" && !isSameOrigin(req)) {
+    sendJson(res, 403, { error: "Forbidden" });
     return;
   }
 

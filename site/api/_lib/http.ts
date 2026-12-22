@@ -45,10 +45,12 @@ export function getHeader(req: ApiRequest, name: string): string {
 }
 
 export function getClientIp(req: ApiRequest): string {
-  const fwd = getHeader(req, "x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
   const realIp = getHeader(req, "x-real-ip");
   if (realIp) return realIp.trim();
+  const vercelFwd = getHeader(req, "x-vercel-forwarded-for");
+  if (vercelFwd) return vercelFwd.split(",")[0].trim();
+  const fwd = getHeader(req, "x-forwarded-for");
+  if (fwd) return fwd.split(",")[0].trim();
   return req.socket?.remoteAddress ?? "unknown";
 }
 
@@ -62,9 +64,15 @@ export function getQueryParam(req: ApiRequest, key: string): string | null {
 
 export async function readJsonBody(req: ApiRequest, maxBytes = 16 * 1024): Promise<Record<string, unknown>> {
   if (req.body && typeof req.body === "object" && !Array.isArray(req.body)) {
+    if (Buffer.from(JSON.stringify(req.body), "utf8").length > maxBytes) {
+      throw new Error("BODY_TOO_LARGE");
+    }
     return req.body as Record<string, unknown>;
   }
   if (typeof req.body === "string") {
+    if (Buffer.from(req.body, "utf8").length > maxBytes) {
+      throw new Error("BODY_TOO_LARGE");
+    }
     const parsed = JSON.parse(req.body);
     return parsed && typeof parsed === "object" && !Array.isArray(parsed)
       ? (parsed as Record<string, unknown>)
