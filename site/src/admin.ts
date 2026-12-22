@@ -10,7 +10,6 @@ import {
 
 interface SessionInfo {
   authenticated: boolean;
-  configured: boolean;
   storage?: { driver: string; ready: boolean };
 }
 
@@ -34,10 +33,10 @@ const state: {
   loading: false,
 };
 
+const adminTop = document.getElementById("admin-top")!;
 const loginCard = document.getElementById("admin-login-card")!;
 const loginForm = document.getElementById("admin-login-form") as HTMLFormElement;
 const loginError = document.getElementById("admin-login-error")!;
-const setupNote = document.getElementById("admin-setup-note")!;
 const dash = document.getElementById("admin-dash")!;
 const storageBadge = document.getElementById("admin-storage")!;
 const countsEl = document.getElementById("admin-counts")!;
@@ -374,8 +373,7 @@ async function loadDashboardData(): Promise<void> {
     ]);
 
     if (revRes.status === 401 || sugRes.status === 401) {
-      dash.hidden = true;
-      loginCard.hidden = false;
+      showLogin();
       return;
     }
 
@@ -401,8 +399,21 @@ async function loadDashboardData(): Promise<void> {
   }
 }
 
+function setLoginError(msg: string): void {
+  loginError.textContent = msg;
+  loginError.hidden = !msg;
+}
+
+function showLogin(): void {
+  adminTop.hidden = true;
+  dash.hidden = true;
+  loginCard.hidden = false;
+}
+
 function showDashboard(session: SessionInfo): void {
+  setLoginError("");
   loginCard.hidden = true;
+  adminTop.hidden = false;
   dash.hidden = false;
   const driver = session.storage?.driver ?? "unknown";
   storageBadge.textContent = `Storage: ${driver}`;
@@ -419,23 +430,19 @@ async function boot(): Promise<void> {
   try {
     const res = await fetch("/api/admin/session", { headers: { Accept: "application/json" } });
     const session = (await res.json()) as SessionInfo;
-    if (!session.configured) {
-      setupNote.hidden = false;
-    }
     if (session.authenticated) {
       showDashboard(session);
       return;
     }
   } catch {
-    loginError.textContent = "Could not connect to /api/admin/session.";
+    setLoginError("Could not connect to server.");
   }
-  loginCard.hidden = false;
-  dash.hidden = true;
+  showLogin();
 }
 
 loginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  loginError.textContent = "";
+  setLoginError("");
   const fd = new FormData(loginForm);
   const password = String(fd.get("password") ?? "");
   const btn = loginForm.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -447,14 +454,14 @@ loginForm.addEventListener("submit", async (e) => {
       body: JSON.stringify({ password }),
     });
     if (!res.ok) {
-      loginError.textContent = await readApiError(res, "Sign-in failed.");
+      setLoginError(await readApiError(res, "Wrong password."));
       return;
     }
     const session = (await res.json()) as SessionInfo;
     loginForm.reset();
     showDashboard(session);
   } catch {
-    loginError.textContent = "Network error — please try again.";
+    setLoginError("Network error — please try again.");
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -464,8 +471,7 @@ logoutBtn.addEventListener("click", async () => {
   await fetch("/api/admin/session", { method: "DELETE" }).catch(() => {});
   state.reviews = [];
   state.suggestions = [];
-  dash.hidden = true;
-  loginCard.hidden = false;
+  showLogin();
 });
 
 refreshBtn.addEventListener("click", () => {

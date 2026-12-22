@@ -15,17 +15,18 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
   const storage = getStorageInfo();
 
   if (req.method === "GET") {
-    sendJson(res, 200, {
-      authenticated: isAdminAuthenticated(req),
-      configured: config.configured,
-      storage,
-    });
+    const authenticated = isAdminAuthenticated(req);
+    sendJson(
+      res,
+      200,
+      authenticated ? { authenticated: true, storage } : { authenticated: false },
+    );
     return;
   }
 
   if (req.method === "POST") {
     if (!config.configured) {
-      sendJson(res, 503, { error: "ADMIN_PASSWORD environment variable is not configured." });
+      sendJson(res, 503, { error: "Admin sign-in is unavailable." });
       return;
     }
 

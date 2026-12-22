@@ -277,12 +277,10 @@ h1 .sticker { font-size: .5em; letter-spacing: -.035em; margin-top: .14em; }
 .admin-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .admin-back { font-weight: 600; text-decoration: none; padding: 8px 16px; border-radius: 999px; background: var(--card); }
 .admin-back:hover { background: #ffffffb8; }
-.admin-card { background: var(--card); border-radius: 36px; padding: 36px; max-width: 480px; width: 100%; margin: 28px auto 0; display: grid; gap: 14px; }
-.admin-card h1 { font-size: 40px; letter-spacing: -.05em; line-height: 1; margin: 0; }
-.admin-sub { margin: 0; color: var(--sec); font-size: 16px; }
-.admin-setup { background: var(--late); border-radius: 18px; padding: 14px 16px; display: grid; gap: 4px; font-size: 14px; }
-.admin-login { display: grid; gap: 14px; margin-top: 6px; }
-.admin-login .btn { justify-self: start; min-height: 50px; padding: 0 24px; font-size: 16px; }
+.admin-card { background: var(--card); border-radius: 28px; padding: 24px; max-width: 380px; width: 100%; margin: min(24svh, 180px) auto 0; }
+.admin-login { display: grid; gap: 12px; }
+.admin-login .btn { width: 100%; justify-content: center; min-height: 48px; padding: 0 24px; font-size: 16px; }
+.admin-top[hidden], .admin-card[hidden], .admin-dash[hidden], .form-status[hidden] { display: none; }
 .admin-dash { display: grid; gap: 20px; }
 .admin-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
 .admin-bar-info { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

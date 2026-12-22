@@ -15,26 +15,18 @@
 <body class="admin-body">
 
 <main class="admin-shell">
-  <header class="admin-top">
+  <header class="admin-top" id="admin-top" hidden>
     <a class="brand" href="./"><img src="/img/icon.svg" alt="" width="40" height="40"><span>Quipu Admin</span></a>
     <a class="admin-back" href="./">← Back to site</a>
   </header>
 
   <section class="admin-card" id="admin-login-card">
-    <span class="preview-kicker">Private moderation</span>
-    <h1>Owner sign-in</h1>
-    <p class="admin-sub">Only you can see pending reviews and user suggestions. Approved reviews appear on the public site.</p>
-    <div class="admin-setup" id="admin-setup-note" hidden>
-      <strong>Server password not set yet.</strong>
-      <span>Set <code>ADMIN_PASSWORD</code> in your Vercel environment variables (or <code>site/.env.local</code> for local dev).</span>
-    </div>
     <form class="admin-login" id="admin-login-form">
-      <label class="field">
-        <span>Admin password</span>
-        <input type="password" name="password" autocomplete="current-password" required placeholder="Enter admin password">
-      </label>
-      <p class="form-status is-err" id="admin-login-error" role="alert"></p>
-      <button type="submit" class="btn">Unlock panel</button>
+      <div class="field">
+        <input type="password" name="password" aria-label="Password" autocomplete="current-password" required placeholder="Password">
+      </div>
+      <p class="form-status is-err" id="admin-login-error" role="alert" hidden></p>
+      <button type="submit" class="btn">Unlock</button>
     </form>
   </section>
 
