@@ -177,18 +177,31 @@ h1 .sticker { font-size: .5em; letter-spacing: -.035em; margin-top: .14em; }
 .tabs { display: inline-flex; gap: 4px; background: var(--card); padding: 6px; border-radius: 999px; margin-bottom: 20px; }
 .tabs button { font: 500 15px var(--font); border: 0; background: transparent; padding: 10px 20px; border-radius: 999px; cursor: pointer; color: var(--sec); }
 .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
-.rel { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rel { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .rel > li { background: var(--card); border-radius: 24px; padding: 22px 26px; }
+.rel > li.rel-old { padding: 0; border-radius: 18px; overflow: hidden; }
+.rel-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rel-badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--received); color: var(--ink); }
 .rel .v { font-weight: 700; font-size: 20px; }
 .rel .d { color: var(--mu); font-size: 14px; margin-bottom: 8px; }
 .rel .notes { color: var(--sec); white-space: pre-line; font-size: 16px; margin-bottom: 10px; }
+.rel-accordion > summary.rel-row { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 20px; transition: background .15s; }
+.rel-accordion > summary.rel-row::-webkit-details-marker { display: none; }
+.rel-accordion > summary.rel-row:hover { background: #00000006; }
+.rel-accordion > summary.rel-row:focus-visible { outline: 2px solid var(--rasp); outline-offset: -2px; }
+.rel-row .v { font-size: 16px; font-weight: 700; }
+.rel-row .d { margin: 0 0 0 auto; font-size: 13px; color: var(--mu); }
+.rel-row::after { content: "↓"; font-size: 13px; color: var(--mu); transition: transform .2s; }
+.rel-accordion[open] > .rel-row::after { transform: rotate(180deg); }
+.rel-old-body { padding: 0 20px 18px; }
 .rel-more { margin: 4px 0 12px; }
 .rel-more > summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 15px; color: var(--ink); list-style: none; padding: 6px 12px; border-radius: 999px; background: #00000008; transition: background .15s; }
 .rel-more > summary::-webkit-details-marker { display: none; }
 .rel-more > summary::after { content: "↓"; font-size: 13px; transition: transform .2s; }
 .rel-more[open] > summary::after { transform: rotate(180deg); }
 .rel-more > summary:hover { background: #00000012; }
-.rel-body { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--sec); font-size: 15px; line-height: 1.55; }
+.rel-body { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--sec); font-size: 15px; line-height: 1.55; max-height: 360px; overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+.rel-old-body .rel-body { margin-top: 0; margin-bottom: 12px; }
 .rel-body > :first-child { margin-top: 0; }
 .rel-body > :last-child { margin-bottom: 0; }
 .rel-body h4 { color: var(--ink); font-size: 15px; font-weight: 700; margin: 16px 0 6px; }
@@ -201,7 +214,15 @@ h1 .sticker { font-size: .5em; letter-spacing: -.035em; margin-top: .14em; }
 .rel-body code { word-break: break-word; }
 .rel .rel-link { font-weight: 600; font-size: 15px; }
 .rel .empty { color: var(--sec); }
+.rel-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.rel-pager { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.rel-pager[hidden] { display: none; }
+.rel-btn { border: 0; border-radius: 999px; padding: 9px 16px; background: var(--ink); color: #fff; font: 600 14px var(--font); cursor: pointer; transition: transform .15s, background .15s; }
+.rel-btn:hover { transform: translateY(-1px); }
+.rel-btn:focus-visible { outline: 2px solid var(--rasp); outline-offset: 2px; }
+.rel-btn.is-ghost { background: var(--card); color: var(--ink); }
 .all { display: inline-block; margin-top: 18px; font-weight: 600; }
+.rel-foot .all { margin-top: 0; }
 
 /* community: approved reviews + review & suggestion forms */
 .community { max-width: 1280px; margin: 0 auto; padding: 0 var(--pad) clamp(72px, 9vw, 128px); }

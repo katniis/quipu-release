@@ -22,12 +22,17 @@ const fmtDate = (s: string) => new Date(s).toLocaleDateString(undefined, { day: 
 const fmtSize = (b: number) => (b / 1048576).toFixed(1) + " MB";
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 
+const INITIAL_VISIBLE = 3;
+const PAGE_SIZE = 5;
+
 let releases: Release[] = [];
 let loading = true;
 let error = false;
 let updatedAt: number | null = null;
 let activeProduct: "mobile" | "desktop" = "mobile";
+let visibleCount = INITIAL_VISIBLE;
 let inFlight: Promise<void> | null = null;
+let onLayoutChange: (() => void) | undefined;
 const listeners = new Set<(state: ReleaseState) => void>();
 
 export const getReleaseState = (): ReleaseState => ({ releases, loading, error, updatedAt });
@@ -151,71 +156,149 @@ function trimAtWord(text: string, max: number) {
 function splitNotes(raw: string | null): { summary: string; rest: string } {
   const text = (raw || "").replace(/\r\n/g, "\n").trim();
   if (!text) return { summary: "No notes.", rest: "" };
-  const headingMatch = text.match(/^#{1,6}\s/m);
-  if (headingMatch && headingMatch.index !== undefined && headingMatch.index > 0) {
-    const intro = text.slice(0, headingMatch.index).trim();
-    const after = text.slice(headingMatch.index).trim();
-    if (intro.length <= 420) return { summary: intro, rest: after };
-    return { summary: trimAtWord(intro, 320), rest: text };
+  const sep = text.indexOf("\n\n");
+  const firstBlock = sep > 0 ? text.slice(0, sep).trim() : "";
+  if (firstBlock && !/^#{1,6}\s/.test(firstBlock)) {
+    const after = text.slice(sep + 2).trim();
+    if (firstBlock.length <= 260) return { summary: firstBlock, rest: after };
+    return { summary: trimAtWord(firstBlock, 220), rest: text };
   }
-  if (text.length <= 320) return { summary: text, rest: "" };
-  const paraEnd = text.indexOf("\n\n");
-  if (paraEnd > 0 && paraEnd <= 400) {
-    return { summary: text.slice(0, paraEnd).trim(), rest: text.slice(paraEnd + 2).trim() };
-  }
-  return { summary: trimAtWord(text, 300), rest: text };
+  if (text.length <= 260) return { summary: text, rest: "" };
+  return { summary: trimAtWord(text, 220), rest: text };
+}
+
+function makeReleaseLink(url: string): HTMLAnchorElement {
+  const a = document.createElement("a");
+  a.className = "rel-link";
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.textContent = "View release →";
+  return a;
 }
 
 function render(product: "mobile" | "desktop") {
   const list = releases.filter((r) => r.tag_name.startsWith(product + "-v"));
   const ul = $("#rel");
+  const pager = document.querySelector<HTMLElement>("#rel-pager");
   ul.replaceChildren();
   if (!list.length) {
     const li = document.createElement("li");
     li.className = "empty";
     li.textContent = product === "desktop" ? "No desktop builds yet. It's napping." : "No Android releases published yet.";
     ul.append(li);
+    if (pager) {
+      pager.replaceChildren();
+      pager.hidden = true;
+    }
+    onLayoutChange?.();
     return;
   }
-  for (const r of list) {
+
+  const shown = list.slice(0, visibleCount);
+  shown.forEach((r, idx) => {
+    const label = r.tag_name.replace(product + "-", "") + (r.prerelease ? " · beta" : "");
     const li = document.createElement("li");
-    const v = document.createElement("div");
-    v.className = "v";
-    v.textContent = r.tag_name.replace(product + "-", "") + (r.prerelease ? " · beta" : "");
 
-    const d = document.createElement("div");
-    d.className = "d";
-    d.textContent = fmtDate(r.published_at);
+    if (idx === 0) {
+      li.className = "rel-latest";
+      const head = document.createElement("div");
+      head.className = "rel-head";
+      const v = document.createElement("div");
+      v.className = "v";
+      v.textContent = label;
+      const badge = document.createElement("span");
+      badge.className = "rel-badge";
+      badge.textContent = "Latest";
+      head.append(v, badge);
 
-    const { summary, rest } = splitNotes(r.body);
-    const notes = document.createElement("div");
-    notes.className = "notes";
-    appendInline(notes, summary);
+      const d = document.createElement("div");
+      d.className = "d";
+      d.textContent = fmtDate(r.published_at);
 
-    li.append(v, d, notes);
+      const { summary, rest } = splitNotes(r.body);
+      const notes = document.createElement("div");
+      notes.className = "notes";
+      appendInline(notes, summary);
 
-    if (rest) {
+      li.append(head, d, notes);
+
+      if (rest) {
+        const details = document.createElement("details");
+        details.className = "rel-more";
+        const toggle = document.createElement("summary");
+        toggle.textContent = "Read full notes";
+        const body = document.createElement("div");
+        body.className = "rel-body";
+        renderMarkdown(body, rest);
+        details.append(toggle, body);
+        details.addEventListener("toggle", () => {
+          toggle.textContent = details.open ? "Show less" : "Read full notes";
+          onLayoutChange?.();
+        });
+        li.append(details);
+      }
+
+      li.append(makeReleaseLink(r.html_url));
+    } else {
+      li.className = "rel-old";
       const details = document.createElement("details");
-      details.className = "rel-more";
-      const toggle = document.createElement("summary");
-      toggle.textContent = "Read full notes";
+      details.className = "rel-accordion";
+
+      const row = document.createElement("summary");
+      row.className = "rel-row";
+      const v = document.createElement("span");
+      v.className = "v";
+      v.textContent = label;
+      const d = document.createElement("span");
+      d.className = "d";
+      d.textContent = fmtDate(r.published_at);
+      row.append(v, d);
+
+      const wrap = document.createElement("div");
+      wrap.className = "rel-old-body";
       const body = document.createElement("div");
       body.className = "rel-body";
-      renderMarkdown(body, rest);
-      details.append(toggle, body);
-      details.addEventListener("toggle", () => {
-        toggle.textContent = details.open ? "Show less" : "Read full notes";
-      });
+      renderMarkdown(body, (r.body || "").trim() || "No notes.");
+      wrap.append(body, makeReleaseLink(r.html_url));
+
+      details.append(row, wrap);
+      details.addEventListener("toggle", () => onLayoutChange?.());
       li.append(details);
     }
 
-    const a = document.createElement("a");
-    a.className = "rel-link";
-    a.href = r.html_url;
-    a.textContent = "View release →";
-    li.append(a);
     ul.append(li);
+  });
+
+  if (pager) {
+    pager.replaceChildren();
+    const remaining = list.length - shown.length;
+    if (remaining > 0) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "rel-btn";
+      more.textContent = remaining <= PAGE_SIZE ? `Show ${remaining} older` : `Show ${PAGE_SIZE} more (${remaining} left)`;
+      more.addEventListener("click", () => {
+        visibleCount += PAGE_SIZE;
+        render(activeProduct);
+      });
+      pager.append(more);
+    }
+    if (shown.length > INITIAL_VISIBLE) {
+      const less = document.createElement("button");
+      less.type = "button";
+      less.className = "rel-btn is-ghost";
+      less.textContent = "Show fewer";
+      less.addEventListener("click", () => {
+        visibleCount = INITIAL_VISIBLE;
+        render(activeProduct);
+      });
+      pager.append(less);
+    }
+    pager.hidden = pager.childElementCount === 0;
   }
+
+  onLayoutChange?.();
 }
 
 function apply() {
@@ -263,10 +346,12 @@ export function refreshReleases(): Promise<void> {
   return inFlight;
 }
 
-export async function loadReleases() {
+export async function loadReleases(layoutChange?: () => void) {
+  onLayoutChange = layoutChange;
   document.querySelectorAll<HTMLButtonElement>(".tabs button").forEach((b) =>
     b.addEventListener("click", () => {
       activeProduct = b.dataset.p as "mobile" | "desktop";
+      visibleCount = INITIAL_VISIBLE;
       document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
       render(activeProduct);
     }),

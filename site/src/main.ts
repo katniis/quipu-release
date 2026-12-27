@@ -342,5 +342,5 @@ if (kofiSlot) {
 }
 
 initSecretStats();
-loadReleases().then(() => ScrollTrigger.refresh());
+loadReleases(() => ScrollTrigger.refresh()).then(() => ScrollTrigger.refresh());
 initCommunity().then(() => ScrollTrigger.refresh());
